@@ -14,7 +14,7 @@ records = []
 
 def fetch(url, destination):
     subprocess.run([r'C:\Windows\System32\curl.exe', '--fail', '--location',
-                    '--silent', '--show-error', '--max-time', '120',
+                    '--silent', '--show-error', '--max-time', '300',
                     '--output', str(destination), url], check=True)
     return destination.read_bytes()
 
@@ -24,7 +24,7 @@ def install(name):
     seen.add(name)
     page_url = 'https://packages.msys2.org/packages/' + name
     page = fetch(page_url, DEST / (name + '.html')).decode()
-    url = html.unescape(re.search(r'href="(https://mirror\.msys2\.org/mingw/ucrt64/[^" ]+\.pkg\.tar\.zst)"', page)[1])
+    url = html.unescape(re.search(r'href="(https://mirror\.msys2\.org/mingw/ucrt64/[^" ]+\.pkg\.tar\.zst)"', page)[1]).replace('https://mirror.msys2.org/', 'https://repo.msys2.org/')
     if name == PREFIX + 'iverilog' and 'iverilog-1~13.0-' not in url:
         raise RuntimeError('Expected project-pinned Icarus 13.0')
     section = page.split('SHA256:', 1)[1].split('Last Packager:', 1)[0]

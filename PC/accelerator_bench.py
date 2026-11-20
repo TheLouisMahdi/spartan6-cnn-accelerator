@@ -225,7 +225,14 @@ def main():
         parser.error("Select a physical board with --port")
     args.output.mkdir(parents=True,exist_ok=False)
     batches, eyes, verdict = [], [], {}
+    from datetime import datetime, timezone
+    from source_provenance import git_provenance
+    source_git = git_provenance(ROOT)
     meta = dict(status="FAIL", model_sha256=None, hardware=None, cpu=os.getenv("PROCESSOR_IDENTIFIER") or platform.processor(),
+                measured_start_utc=datetime.now(timezone.utc).isoformat(), python=platform.python_version(), numpy=np.__version__,
+                source_revision=source_git['revision'], source_dirty=source_git['dirty'],
+                source_sha256={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
+                               for p in sorted((ROOT/'PC').rglob('*.py'))},
                 platform=platform.platform(), opencv=cv2.__version__, cpu_threads_requested=args.threads,
                 precision=dict(cpu="FP32 OpenCV DNN",board="INT16/INT32/INT48" if args.port else None,reference="exact INT64 NumPy"),
                 clock_hz=CLOCK_HZ if args.port else None, baud=BAUD if args.port else None,
@@ -263,6 +270,7 @@ def main():
     except (OSError, RuntimeError, ValueError, cv2.error, TimeoutError) as exc:
         meta["error"] = str(exc)
     finally:
+        meta['measured_finish_utc'] = datetime.now(timezone.utc).isoformat()
         write_csv(args.output/"batches.csv",batches)
         write_csv(args.output/"eyes.csv",eyes)
         summary = summarize_batches(batches)

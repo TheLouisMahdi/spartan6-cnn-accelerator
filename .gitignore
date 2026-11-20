@@ -5,3 +5,4 @@ RESULTS/*.log
 RESULTS/delivery/stage-*.json
 RESULTS/delivery/hardware.json
 dist/
+RESULTS/delivery/wheel-range-probe

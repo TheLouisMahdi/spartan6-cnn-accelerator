@@ -1,0 +1,17 @@
+comparison,scope,unit,batch,credit,baseline,candidate,baseline_median_ms,candidate_median_ms,speedup,run
+CPU versus board,kernel,eyes,1,1,CPU FP32,FPGA stream P4,0.36595,3.98082,0.09192829618018399,1
+CPU versus board,prepared-input request,eyes,1,1,CPU FP32,FPGA stream P4,0.45405,41.79905,0.010862687070639166,1
+CPU versus board,kernel,eyes,1,2,CPU FP32,FPGA stream P4,0.32465,3.98082,0.08155354926874363,1
+CPU versus board,prepared-input request,eyes,1,2,CPU FP32,FPGA stream P4,0.40425,41.63035,0.009710463640108719,1
+CPU versus board,kernel,frames,1,1,CPU FP32,FPGA stream P4,0.396,7.96164,0.04973849608874554,1
+CPU versus board,prepared-input request,frames,1,1,CPU FP32,FPGA stream P4,0.49875,82.60455,0.006037803002376988,1
+CPU versus board,kernel,frames,1,2,CPU FP32,FPGA stream P4,0.41474999999999995,7.96164,0.05209353851718992,1
+CPU versus board,prepared-input request,frames,1,2,CPU FP32,FPGA stream P4,0.50275,72.09565,0.0069733749539674025,1
+CPU versus board,kernel,frames,2,1,CPU FP32,FPGA stream P4,0.5036,7.96164,0.06325329957144508,1
+CPU versus board,prepared-input request,frames,2,1,CPU FP32,FPGA stream P4,0.5931500000000001,84.2881,0.0070371736935581665,1
+CPU versus board,kernel,frames,2,2,CPU FP32,FPGA stream P4,0.4485,7.96164,0.05633261488838983,1
+CPU versus board,prepared-input request,frames,2,2,CPU FP32,FPGA stream P4,0.5341,73.91555,0.00722581378343258,1
+CPU versus board,kernel,frames,4,1,CPU FP32,FPGA stream P4,0.6119,19.9041,0.03074240985525595,1
+CPU versus board,prepared-input request,frames,4,1,CPU FP32,FPGA stream P4,0.7161,206.765,0.003463352114719609,1
+CPU versus board,kernel,frames,4,2,CPU FP32,FPGA stream P4,0.6212500000000001,19.9041,0.03121216231831633,1
+CPU versus board,prepared-input request,frames,4,2,CPU FP32,FPGA stream P4,0.7382,166.58075,0.0044314844302237805,1

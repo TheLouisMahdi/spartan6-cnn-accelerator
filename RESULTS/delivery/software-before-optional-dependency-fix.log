@@ -1,0 +1,139 @@
+train: 6 eyes complete
+val: 2 eyes complete
+test: 2 eyes complete
+Published: C:\Users\poimu\AppData\Local\Temp\tmps88025ce\encoded
+..........................E............s.WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1795197366.118309    5456 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795197366.126353   10024 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795197366.137357    6824 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+.usage: python.exe -m unittest [-h] --output OUTPUT
+                              [--backend {pretrained,int8,fpga}] [--fps FPS]
+                              [--timebase {cfr,pts}] [--ffprobe FFPROBE]
+                              [--bundle BUNDLE] [--session-id SESSION_ID]
+                              [--method {grayscale8,grayscale2,sobel2,aeee2}]
+                              [--seed SEED] [--run-dir RUN_DIR]
+                              [--left-threshold LEFT_THRESHOLD]
+                              [--right-threshold RIGHT_THRESHOLD]
+                              [--port PORT]
+                              video
+python.exe -m unittest: error: video must be an existing local file
+{"status": "complete", "frames": 6, "output": "C:\\Users\\poimu\\AppData\\Local\\Temp\\tmp3kgfdta7\\out", "error": null}
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmp1okpunxk\session
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmpc733_5_1\cpu
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmpc733_5_1\fpga
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmp7up2slg9\session
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmp8fzwasyh\session
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmppoeabna4\session
+.....................FFE.FFE..FF..........................................................
+======================================================================
+ERROR: test_roundtrip_determinism_and_payload (test_evidence.EncodingTests.test_roundtrip_determinism_and_payload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESEARCH\test_evidence.py", line 105, in test_roundtrip_determinism_and_payload
+    for name, method in encoders(True).items():
+                        ^^^^^^^^^^^^^^
+  File "D:\C drive\User\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\PC\evidence.py", line 50, in encoders
+    result.update({"aeee2_no_" + name: PublicAblation(name) for name in protocol["ablations"]})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\C drive\User\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\PC\evidence.py", line 50, in <dictcomp>
+    result.update({"aeee2_no_" + name: PublicAblation(name) for name in protocol["ablations"]})
+                                       ^^^^^^^^^^^^^^^^^^^^
+  File "D:\C drive\User\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\PC\evidence.py", line 23, in __init__
+    from research import AEEEVariant
+  File "D:\C drive\User\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\PC\research.py", line 14, in <module>
+    import torch
+ModuleNotFoundError: No module named 'torch'
+
+======================================================================
+ERROR: test_confusion_matrix_orientation_and_zero_support (test_experiment.OfflineExperimentTests.test_confusion_matrix_orientation_and_zero_support)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESEARCH\test_experiment.py", line 528, in test_confusion_matrix_orientation_and_zero_support
+    metric = cew_accuracy(rows)["overall"]["cpu_fixed"]
+             ^^^^^^^^^^^^^^^^^^
+  File "D:\C drive\User\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\PC\experiment.py", line 447, in cew_accuracy
+    from research import metrics
+  File "D:\C drive\User\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\PC\research.py", line 14, in <module>
+    import torch
+ModuleNotFoundError: No module named 'torch'
+
+======================================================================
+ERROR: test_fpga_timeout_retains_cpu_diagnostics_and_incomplete_status (test_experiment.OfflineExperimentTests.test_fpga_timeout_retains_cpu_diagnostics_and_incomplete_status)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESEARCH\test_experiment.py", line 562, in test_fpga_timeout_retains_cpu_diagnostics_and_incomplete_status
+    summary = json.loads((output/"summary.json").read_text())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\poimu\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\poimu\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\poimu\\AppData\\Local\\Temp\\tmph8a8czkc\\run\\summary.json'
+
+======================================================================
+FAIL: test_cew_cpu_odd_patch_count_logs_three_real_samples_without_temporal_metrics (test_experiment.OfflineExperimentTests.test_cew_cpu_odd_patch_count_logs_three_real_samples_without_temporal_metrics)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESEARCH\test_experiment.py", line 463, in test_cew_cpu_odd_patch_count_logs_three_real_samples_without_temporal_metrics
+    self.assertEqual(code,0)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_cew_mocked_compare_has_independent_logs_without_live_staleness (test_experiment.OfflineExperimentTests.test_cew_mocked_compare_has_independent_logs_without_live_staleness)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESEARCH\test_experiment.py", line 549, in test_cew_mocked_compare_has_independent_logs_without_live_staleness
+    self.assertEqual(code,0)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_corrupted_registered_image_and_changed_source_are_not_silently_discarded (test_experiment.OfflineExperimentTests.test_corrupted_registered_image_and_changed_source_are_not_silently_discarded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESEARCH\test_experiment.py", line 491, in test_corrupted_registered_image_and_changed_source_are_not_silently_discarded
+    self.assertEqual(code,0)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_fixed_only_cpu_benchmark_skips_the_float_pass (test_experiment.OfflineExperimentTests.test_fixed_only_cpu_benchmark_skips_the_float_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESEARCH\test_experiment.py", line 481, in test_fixed_only_cpu_benchmark_skips_the_float_pass
+    self.assertEqual(code,0)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_model_mismatch_never_falls_back_to_cpu (test_experiment.OfflineExperimentTests.test_model_mismatch_never_falls_back_to_cpu)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESEARCH\test_experiment.py", line 585, in test_model_mismatch_never_falls_back_to_cpu
+    self.assertEqual(json.loads((output/"session.json").read_text())["status"],"FAIL")
+AssertionError: 'INCOMPLETE' != 'FAIL'
+- INCOMPLETE
++ FAIL
+
+
+======================================================================
+FAIL: test_offline_report_regeneration_is_byte_identical (test_experiment.OfflineExperimentTests.test_offline_report_regeneration_is_byte_identical)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESEARCH\test_experiment.py", line 651, in test_offline_report_regeneration_is_byte_identical
+    self.assertEqual(code,0)
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 132 tests in 7.952s
+
+FAILED (failures=6, errors=3, skipped=1)
+C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESULTS\runtime\Scripts\python.exe failed with exit 
+code 1.
+At C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\tools\Windows.ps1:7 char:32
++ ... CODE -ne 0) { throw "$Program failed with exit code $LASTEXITCODE." }
++                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (C:\Users\poimu\...th exit code 1.:String) [], RuntimeException
+    + FullyQualifiedErrorId : C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESULTS\runtime\Scripts 
+   \python.exe failed with exit code 1.
+ 

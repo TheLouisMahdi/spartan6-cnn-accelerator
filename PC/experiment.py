@@ -24,6 +24,7 @@ from fpga_host import METHOD_IDS
 from integer_model import infer
 from live_pipeline import PairResult, ROOT, SIDES
 from ocular_metrics import summarize, window_summaries, percentile
+from source_provenance import git_provenance
 
 ENCODERS = ("aeee2", "grayscale2")
 CLOCK_HZ = 50_000_000
@@ -146,6 +147,7 @@ class Session:
         self.captured_count = 0
         self.streams, self.writers = {}, {}
         names = ("cpu", "fpga", "comparison") if mode == "compare" else (mode,)
+        source_git = git_provenance(ROOT)
         self.meta = dict(schema_version=1, session_id=self.path.name, created_utc=stamp.isoformat(),
             encoder=model.method, encoder_spec=METHODS[model.method].SPEC if model.method in METHODS else
                 dict(version="omz-bgr32-v1", input=[3,32,32], preprocessing="input_pixels; BGR INTER_LINEAR resize; (pixel-127)/255"),
@@ -154,8 +156,7 @@ class Session:
             cpu_workers=0 if mode == "fpga" else 1,
             uart_port=port if mode != "cpu" else None, baud=baud if mode != "cpu" else None,
             fpga_clock_hz=CLOCK_HZ if mode != "cpu" else None, fpga_configuration=None, pe_count=None,
-            source_commit=subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip(),
-            source_dirty=bool(subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, check=True).stdout),
+            source_commit=source_git['revision'], source_dirty=source_git['dirty'],
             runtime={"python": sys.version, **{p: version(p) for p in ("numpy", "opencv-contrib-python", "mediapipe", "pyserial")}},
             status="running", files=[name + ".csv" for name in names], dropped_frames=0,
             input_bytes_per_eye=3072 if model.method == "omz_bgr32" else 128, fatigue_level="UNKNOWN",

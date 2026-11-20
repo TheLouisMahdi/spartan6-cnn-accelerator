@@ -11,17 +11,29 @@ import platform
 import random
 import time
 import numpy as np
-import torch
 import integer_model
 from pathlib import Path
 from data_tools import LABELS, SPLITS, load_partitions, sha256, build
 from encoders import METHODS, aeee2
-from research_model import ARCHITECTURE, TinyEye
 from collections import Counter
 from dataset import read_roi, validate_dataset
 from app import EyePredictor, ROOT
 from encoders.common import sobel_components, validate_roi
 from capture import ROOT, CODE_ROOT, ASSETS
+
+torch = TinyEye = ARCHITECTURE = None
+
+
+def require_training():
+    """Keep NumPy metrics/encoders usable without the optional training runtime."""
+    global torch, TinyEye, ARCHITECTURE
+    if torch is None:
+        try:
+            import torch as runtime
+            from research_model import ARCHITECTURE as architecture, TinyEye as network
+        except ImportError as exc:
+            raise RuntimeError('Training requires Setup-Windows.ps1 -ResearchTests.') from exc
+        torch, TinyEye, ARCHITECTURE = runtime, network, architecture
 
 # Train Research
 
@@ -66,10 +78,12 @@ def targets(rows):
 
 
 def tensor_pixels(pixels, device):
+    require_training()
     return torch.from_numpy(pixels).to(device=device, dtype=torch.float32).div_(255)
 
 
 def float_logits(model, x, batch_size):
+    require_training()
     outputs = []
     model.eval()
     with torch.inference_mode():
@@ -87,6 +101,7 @@ def state_hash(model):
 
 
 def fit_one(directory, method, seed, pixels, partitions, args, device, encoder=None):
+    require_training()
     encoder = METHODS[method] if encoder is None else encoder
     if directory.exists():
         if args.resume and (directory / "fit.json").is_file():
@@ -154,6 +169,7 @@ def fit_one(directory, method, seed, pixels, partitions, args, device, encoder=N
 
 
 def evaluate_one(directory, method, pixels, partitions, args, device):
+    require_training()
     if args.resume and (directory / "evaluation.json").is_file():
         return json.loads((directory / "evaluation.json").read_text(encoding="utf-8"))
     checkpoint = torch.load(directory / "float32.pt", map_location=device, weights_only=True)
@@ -192,6 +208,7 @@ def evaluate_one(directory, method, pixels, partitions, args, device):
 
 
 def run(args, encoders=None):
+    require_training()
     encoders = METHODS if encoders is None else encoders
     if args.epochs < 1 or args.batch_size < 1 or args.learning_rate <= 0 or len(set(args.seeds)) != len(args.seeds):
         raise ValueError("Require positive epochs/batch/lr and distinct seeds")
@@ -390,12 +407,14 @@ def encoded_batch(root, rows, method):
 
 
 def logits(model, pixels):
+    require_training()
     model.eval()
     with torch.inference_mode():
         return model(torch.from_numpy(pixels).float() / 255).numpy()
 
 
 def fit_method(method, seed, root, rows, output, base_run, epochs, learning_rate, batch_size):
+    require_training()
     # Loading the baseline checks encoder bundle, source, and both checkpoint hashes.
     baseline = EyePredictor(method, seed, base_run, compare_float=True)
     model = baseline.float_model
@@ -461,6 +480,7 @@ def fit_method(method, seed, root, rows, output, base_run, epochs, learning_rate
 
 
 def personal_cli():
+    require_training()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

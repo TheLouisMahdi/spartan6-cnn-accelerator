@@ -381,10 +381,11 @@ def run_streaming(args, model, client_factory=None):
     startup_timeout = 75 if client_factory is not None else 5
     pipe=StreamingPipeline(source,Prepare,client_factory or (lambda:FPGAClient(args.port,baud=args.baud or 1000000)),model,
         mode=args.pipeline,verify=args.verify,emit=emit,startup_timeout=startup_timeout,prepared_capacity=1 if pretrained else 4)
+    from source_provenance import git_provenance
+    source_git = git_provenance(ROOT)
     meta=dict(schema_version=1,report_kind='stream_pipeline_v1',mode=args.pipeline,source='ROI_REPLAY_ONLY' if replay_rows else 'LIVE_CAMERA_MEDIAPIPE',
         provenance='PHYSICAL_MEASUREMENT',model_sha256=model.checkpoint_sha256,output_order=['OPEN','CLOSED'],
-        source_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-        dirty_status=subprocess.check_output(['git','status','--short'],cwd=ROOT,text=True),
+        source_revision=source_git['revision'], dirty_status=source_git['status'],
         bitstream_sha256_local_artifact=(getattr(client_factory,'deployment',{}).get('bit',{}).get('sha256') or
             (hashlib.sha256((ROOT/'FPGA/eye_top.bit').read_bytes()).hexdigest() if (ROOT/'FPGA/eye_top.bit').exists() else None)),
         bitstream_provenance='Deployment digest with startup arithmetic/readback gates when supplied; otherwise local artifact only',

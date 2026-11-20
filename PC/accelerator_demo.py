@@ -233,7 +233,7 @@ class RollingOcular:
         while len(self.rows)>1 and self.rows[1]["t_ms"]<=begin:
             self.rows.popleft()
             self.joint.popleft()
-        summary = summarize(self.joint, start_ms=begin, end_ms=stamp)["eyes"]["left"]
+        summary = summarize(list(self.joint), start_ms=begin, end_ms=stamp)["eyes"]["left"]
         latest_closure = next((run["duration_ms"] for run in reversed(summary["observed_closures"])
                                if run["end_ms"] == stamp), 0)
         if states != ("CLOSED", "CLOSED"):

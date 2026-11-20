@@ -1,6 +1,6 @@
 # Limitations
 
-- P4 and P8 are authoring deliverables with static review. The target build, initialization of inferred ROMs, placement, 20 ns timing, utilization and physical hardware operation await the owner's evidence. P8 is experimental.
+- P4 now has ISE 14.7 synthesis, routed 20 ns timing, ROM/arithmetic and physical programming evidence on the connected AX309. P8 has arithmetic simulation evidence only and remains experimental; no P8 build or physical performance claim is made.
 - The 1 Mbaud UART limits complete-frame throughput. Native CPU inference can remain faster. The observed historical laptop result is preserved in `RESULTS`.
 - The firmware uses one image workspace and two credited host eyes. Cross-sample execution is sequential. Thread-level camera overlap and wire/kernel overlap do not increase the UART's bit rate.
 - The hardware board reports a 32-bit compatibility fingerprint. The asset and build manifests carry full digests. The UART is designed for a local cable.

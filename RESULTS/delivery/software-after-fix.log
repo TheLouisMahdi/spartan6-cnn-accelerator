@@ -1,0 +1,37 @@
+2026-11-20 21:11:10.808087: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-20 21:11:11.906697: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+train: 6 eyes complete
+val: 2 eyes complete
+test: 2 eyes complete
+Published: C:\Users\poimu\AppData\Local\Temp\tmpc6sk8mbp\encoded
+.......................................s.Fusage: python.exe -m unittest [-h] --output OUTPUT
+                              [--backend {pretrained,int8,fpga}] [--fps FPS]
+                              [--timebase {cfr,pts}] [--ffprobe FFPROBE]
+                              [--bundle BUNDLE] [--session-id SESSION_ID]
+                              [--method {grayscale8,grayscale2,sobel2,aeee2}]
+                              [--seed SEED] [--run-dir RUN_DIR]
+                              [--left-threshold LEFT_THRESHOLD]
+                              [--right-threshold RIGHT_THRESHOLD]
+                              [--port PORT]
+                              video
+python.exe -m unittest: error: video must be an existing local file
+{"status": "incomplete", "frames": 0, "output": "C:\\Users\\poimu\\AppData\\Local\\Temp\\tmprzrvt6h7\\out", "error": "[Errno 2] No such file or directory: 'D:\\\\C drive\\\\User\\\\Desktop\\\\karshenasi\\\\SPARTAN6_CNN_ACCELERATOR_FINAL\\\\RESULTS\\\\models\\\\face_landmarker.task'"}
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmp_sebzfu3\session
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmpz9ohthoh\cpu
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmpz9ohthoh\fpga
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmpr9btflrm\session
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmpxam2fcfj\session
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmp313q_1cf\session
+........................................................................................
+======================================================================
+FAIL: test_blank_video_pts_headless_no_face (test_evidence.ReplayTests.test_blank_video_pts_headless_no_face)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESEARCH\test_evidence.py", line 323, in test_blank_video_pts_headless_no_face
+    self.assertEqual(replay_cli([str(video), "--output", str(output), "--timebase", "pts"]), 0)
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 130 tests in 9.826s
+
+FAILED (failures=1, skipped=1)

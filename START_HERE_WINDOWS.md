@@ -1,5 +1,7 @@
 # Windows quick start
 
+For the hardware-verified release, offline installation and the `Deliver-Windows.ps1` entry point, start with [DELIVERY.md](DELIVERY.md). The release includes a hash-locked wheelhouse and Icarus 13.0. PyTorch installation via `-ResearchTests` is needed only when explicitly running the optional synthetic training fixture.
+
 Open PowerShell in the extracted project root. Install Python 3.11 x64 with the `py` launcher. If local policy blocks downloaded scripts, review them, then use a PowerShell session configured to allow your local project scripts.
 
 ## CPU replay and tests

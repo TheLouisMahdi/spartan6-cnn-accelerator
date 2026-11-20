@@ -1,0 +1,32 @@
+train: 6 eyes complete
+val: 2 eyes complete
+test: 2 eyes complete
+Published: C:\Users\poimu\AppData\Local\Temp\tmp53qlvtcb\encoded
+.......................................s.WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1795197464.097771   17568 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795197464.104938   10644 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795197464.117788    9552 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+.usage: python.exe -m unittest [-h] --output OUTPUT
+                              [--backend {pretrained,int8,fpga}] [--fps FPS]
+                              [--timebase {cfr,pts}] [--ffprobe FFPROBE]
+                              [--bundle BUNDLE] [--session-id SESSION_ID]
+                              [--method {grayscale8,grayscale2,sobel2,aeee2}]
+                              [--seed SEED] [--run-dir RUN_DIR]
+                              [--left-threshold LEFT_THRESHOLD]
+                              [--right-threshold RIGHT_THRESHOLD]
+                              [--port PORT]
+                              video
+python.exe -m unittest: error: video must be an existing local file
+{"status": "complete", "frames": 6, "output": "C:\\Users\\poimu\\AppData\\Local\\Temp\\tmp590q_04n\\out", "error": null}
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmp8yrepf7a\session
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmpi85ygav6\cpu
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmpi85ygav6\fpga
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmplb0nvx8h\session
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmp9a8q9sy9\session
+SESSION: C:\Users\poimu\AppData\Local\Temp\tmpp1rrp7xq\session
+..........................................................................................
+----------------------------------------------------------------------
+Ran 132 tests in 7.203s
+
+OK (skipped=1)

@@ -1,0 +1,3 @@
+PASS tb_stream_cnn-p4
+PASS tb_stream_cnn-p8
+PASS tb_stream_wire-p4

@@ -1,0 +1,2 @@
+# Asset checksums and reproducible archives require byte-preserving checkouts.
+* -text whitespace=cr-at-eol

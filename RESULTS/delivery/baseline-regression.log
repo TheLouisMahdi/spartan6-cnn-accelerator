@@ -1,0 +1,9 @@
+2026-11-20 21:19:24.163096: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-11-20 21:19:25.222610: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+run=1 stage=0 exit=0 output=D:\C drive\User\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESULTS\runs\regression_16b93ebc293f
+run=1 stage=1 exit=0 output=D:\C drive\User\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESULTS\runs\regression_16b93ebc293f
+run=1 stage=2 exit=0 output=D:\C drive\User\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESULTS\runs\regression_16b93ebc293f
+run=1 stage=3 exit=0 output=D:\C drive\User\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESULTS\runs\regression_16b93ebc293f
+run=1 stage=4 exit=0 output=D:\C drive\User\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESULTS\runs\regression_16b93ebc293f
+run=1 stage=5 exit=0 output=D:\C drive\User\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESULTS\runs\regression_16b93ebc293f
+NOT_RUN_NO_BOARD: physical board tests not requested
