@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+RESULTS/build-*/
+RESULTS/*.log
+RESULTS/delivery/stage-*.json
+RESULTS/delivery/hardware.json
+dist/

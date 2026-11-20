@@ -1,0 +1,24 @@
+Requirement,Implementation,Owner validation,Evidence,Status
+Supervisor real convolution at RTL,FPGA/rtl/stream_cnn.v,RESEARCH/tb_stream_cnn.v,Independent layer goldens,IMPLEMENTED_NOT_RUN
+Supervisor ReLU and pooling at RTL,FPGA/rtl/stream_cnn.v,RESEARCH/tb_stream_cnn.v,All layer writes and native logits,IMPLEMENTED_NOT_RUN
+Supervisor true parallel processing,FPGA/rtl/stream_cnn.v,RESEARCH/tb_stream_cnn.v,Valid lane and cycle assertions,IMPLEMENTED_NOT_RUN
+Ocular practical application,PC/accelerator_demo.py,RESEARCH/test_accelerator.py,Capture-time metrics and unknown handling,IMPLEMENTED_NOT_RUN
+Same pretrained model and preprocessing,PC/accelerator_model.py,RESEARCH/test_accelerator.py,Fixed-point digests/fixture and FP32 comparison,IMPLEMENTED_NOT_RUN
+CPU no hardware dependency,Run-CPU.ps1,RESEARCH/test_accelerator.py,Native batches with hardware access guard,IMPLEMENTED_NOT_RUN
+FPGA no fallback,Run-FPGA.ps1,PC/accelerator_bench.py,Physical link required and exact acceptance,IMPLEMENTED_NOT_RUN
+Clock/pinout/UART stay fixed,FPGA/board_pins.ucf,RESEARCH/tb_stream_wire.v,50 MHz and 1 Mbaud source review,STATIC_CHECK
+P1/P2 references and P4/P8 design,Build-FPGA.ps1,Test-All.ps1,Cycle and programmed variant comparison,IMPLEMENTED_NOT_RUN
+Numeric contract/ROM export,NUMERIC_CONTRACT.md,tools/check_assets.py,Exact arithmetic fixtures and asset digests,STATIC_CHECK
+Bounded streaming and overlap,FPGA/rtl/stream_controller.v,RESEARCH/tb_stream_wire.v,Overlap coverage and CRC validated UART,IMPLEMENTED_NOT_RUN
+Missing/duplicate/reorder/reset/CRC/full,PC/accelerator_link.py,RESEARCH/tb_stream_wire.v and RESEARCH/test_accelerator.py,Host protocol and real RTL serial scoreboards,IMPLEMENTED_NOT_RUN
+Batch timeout/offline replay,PC/accelerator_demo.py,RESEARCH/test_accelerator.py,Deadline partial flush and validity history,IMPLEMENTED_NOT_RUN
+Camera/demo status and drop policy,PC/accelerator_demo.py,Run-CPU.ps1 and Run-FPGA.ps1,Live status with timestamps and bounded queue,IMPLEMENTED_NOT_RUN
+Fair matching-input timing,PC/accelerator_bench.py,Benchmark.ps1,Raw timing scopes and metadata,IMPLEMENTED_NOT_RUN
+Mean median p95 and report/plots,tools/generate_report.py,Generate-Report.ps1,Comparison table and plot from actual records,IMPLEMENTED_NOT_RUN
+Held-out eye-state quality,PC/accelerator_bench.py,Benchmark.ps1 --labeled,Confusion matrix and per-class metrics for external data,IMPLEMENTED_NOT_RUN
+Resource and bandwidth budgets,PERFORMANCE_MODEL.md,Build-FPGA.ps1,Analytical with real ISE reporting path,ANALYTICAL_ESTIMATE
+Historical evidence preserved,RESULTS/PROJECT_RESULTS.md,RESULTS/results.json,Original CPU/FPGA results and CEW analysis,HISTORICAL
+Permanent test suite,Test-All.ps1,Start here Windows guide,Software and simulator logs,IMPLEMENTED_NOT_RUN
+Temporary programming,Program-FPGA.ps1,Program-FPGA.ps1,SVF + device identity and DONE verification,IMPLEMENTED_NOT_RUN
+Documentation and defense map,START_HERE_WINDOWS.md and ARCHITECTURE.md,Source closure,Paths scopes provenance and license records,STATIC_CHECK
+Complete downloadable project,MANIFEST.sha256,ZIP integrity check,Single root and complete assets,STATIC_CHECK
