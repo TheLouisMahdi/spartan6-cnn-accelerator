@@ -34,6 +34,15 @@ Stages may also be run independently: Discover, Setup, Software, RTL, Build, Pro
 
 ## Read the evidence
 
+Final single-eye, one-credit medians on the Ryzen 5 4600H (four OpenCV threads):
+
+| Scope | CPU FP32 | Physical FPGA P4 |
+|---|---:|---:|
+| CNN kernel | 0.29970 ms | 3.98082 ms |
+| Prepared-input request including UART on FPGA | 0.36805 ms | 41.19385 ms |
+
+The CPU is 13.28 times faster for the kernel and 111.92 times faster for the single-eye request. The recorded measurement contains 800 hardware eye rows, zero exact fixed-point mismatches and 10 unique synthetic valid eye tensors. Other batches and one/two-credit modes are included in the full report.
+
 - `RESULTS/delivery/connections.json`: host CPU, USB identifiers, UART and tool paths.
 - `RESULTS/delivery/jtag-reconnected.log`: physical XC6SLX9 IDCODE and cable serial.
 - `RESULTS/build-p4/build.json`: bitstream hashes, utilization and passing routed timing.
@@ -41,6 +50,8 @@ Stages may also be run independently: Discover, Setup, Software, RTL, Build, Pro
 - `RESULTS/runs/bench-p4-final`: final physical/CPU measurement and per-eye/per-batch CSVs.
 - `RESULTS/delivery/comparison`: tables, speed ratios and the throughput figure.
 - `RESULTS/delivery/measurement.json`: concise final measurement and validation record.
+
+The repository also contains portable copies at `RESULTS/delivery/benchmark` and `RESULTS/delivery/build-p4`; the release retains the original build/run directories too.
 
 The FPGA actually runs at 50 MHz. The timing report's maximum frequency is static timing evidence, not a claim that the board was overclocked. Kernel time uses the FPGA cycle counter divided by the constrained 50 MHz clock. Request latency and throughput are measured on the host, including physical UART traffic. Native CPU inference uses OpenCV DNN FP32 with four threads; the board uses the fixed-point model.
 

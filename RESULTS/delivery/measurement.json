@@ -1,0 +1,112 @@
+{
+  "status": "PASS",
+  "date_local": "2026-11-20",
+  "timezone": "Asia/Tehran",
+  "source_revision": "4c3183be12fb08c04c3b306ef095623a9ce216e2",
+  "source_sha256": {
+    "PC/accelerator_bench.py": "67453ca1372660559cfbad42eceea2b971ae5d1489ba3f9df504b52a7e6a1b4d",
+    "PC/accelerator_demo.py": "c96e59e3d7f18973ca07dcd02aed863bc64b781ab4315f2b15691b8dfab5821c",
+    "PC/accelerator_link.py": "dbcf6b401686b96b71d15207cee373d0896ed5ea00662ae0512b5b96e8021a6a",
+    "PC/accelerator_model.py": "c4169024b96a9ae62bd83b2392f0f3987e4c7ea8a67cfe6b0f7df09a29933b2b",
+    "PC/app.py": "939f6286ede55c266541f8eb591055db601ebdaa677673abcab473abb257c7b9",
+    "PC/blink_timing.py": "b49abdf577f645aae4466123b5928b6890f123ae65ef33912091f4d60c76e8c6",
+    "PC/bounded_log.py": "a8c9d77e04b5556f7f102caac062b5d167790b2d884c82f32e17400bfd1b38b1",
+    "PC/capture.py": "b6906230c9a56e6c135148c012fa1cede7578f8ebf80f4867831dd7720808c9e",
+    "PC/data_tools.py": "9843bf69026d628bbc621f54cec312b75e9d8362b376afa5f60ecc9bbdf5c399",
+    "PC/dataset.py": "e8d53f1eb206007fc9b1bbb215a9f01daa3efc494871b740f9ed1c290375d1e3",
+    "PC/demo.py": "0be803b6b6a356b057dda9c9d67229416fb6cc60e6b436878f26af311b4dbc02",
+    "PC/encoders/__init__.py": "860365c2b0e4709ef6301b593622009ba3759fac5312c12999fc06af1714e511",
+    "PC/encoders/aeee2.py": "02ce19b27704761fcb011872b11979aefa0ee05701458e053ca621485e0ce16d",
+    "PC/encoders/common.py": "0c627924e7419baf03ad0a41795e79f3223d43d1ba5739cb4fd6ac363e0356ee",
+    "PC/encoders/grayscale2.py": "87221de2c7ec3ec694c31b70f9689e9f497204a41d8b2dbd9c059cbdd31e6fed",
+    "PC/encoders/grayscale8.py": "2e867979cff2609e4859c0c78588c6dc4a16f3f4384d074ad1b6dbe7195c9de6",
+    "PC/encoders/sobel2.py": "38f3f200cd823e7d9b10934565b589224a2c83739004fc1d335b1bb3f2443207",
+    "PC/evidence.py": "9c23c28bb8dc51eb73a4aa81b5ce76ae08e46747d63168f1b183d2b110e61f79",
+    "PC/experiment.py": "6e129ceafe2e58d85b650a54970045e9d2bdc4b007d4f43a1ecea759a63ba25e",
+    "PC/eye_state.py": "12499c92cfb0e4f605009541353c0d7a71f984a4a5565e71a0840916210ee981",
+    "PC/fpga_host.py": "5e4b33d78b099db42ac03939622a7233c2380e01b572a017c6e135b66917c9b0",
+    "PC/integer_model.py": "8ee62873da245b6c502950d912f4a1391f1a762379ec53abdcd659005fa9e454",
+    "PC/jtag_host.py": "164f72bc05e369dacd240b46fb62b17c83730b8c9b7a96ab8b7573701b3092d8",
+    "PC/live_pipeline.py": "1610d1bbd067b2ec630e8128371781cc5aed3c8d24ac6251b0056ed57d732c58",
+    "PC/ocular_metrics.py": "0b872ba454d05a40fcdbf3e155472e93749f6eb5b930508ca9f36a3da94b080b",
+    "PC/pipeline_report.py": "d181aa66c8e5e6b76944037e5195cf16c94d6c4d6c516ab87b58d7f787f07dc5",
+    "PC/pretrained_eye.py": "b036f71d0344a1068c919ed687339653f61ae000c60801bf9702fb2e71e082b6",
+    "PC/pretrained_verify.py": "d491dc0fd88c04fc45100885c8e108335aa1508fbf2a14bcdbca5187029645b7",
+    "PC/public_data.py": "b11d65f1f2c7579cbd0b3739fb1c5700f0e3306f660229a57abcaaecd46761c3",
+    "PC/research.py": "067782bba9d59901dde4b0eefaf1524810b0fd0e3ccf81369f8ccb45a2063051",
+    "PC/research_model.py": "13fd206ef8e64bfaa84abee1e80fd54ee0a86e2ba2fb40e8dc9f01248caa7c25",
+    "PC/rtl_evidence.py": "b1b6d018ff6fa9f558ae67ff2c17fdfd158e8110831695cdcd6bebf1d8c38f92",
+    "PC/simulator_tools.py": "454e7f12470bb6bc8568a39954fb497ba068fe4865e811a8175c8cc780004e88",
+    "PC/source_provenance.py": "3246f3716fd4e89d64a8c895625943a8c36962c933197a4c054d282959d5668b",
+    "PC/stream_pipeline.py": "d9a3264420bfbcd81f8410fd3c37d65fe52f4b0a284c75d05cbbe13ae1c38a8e",
+    "PC/system_sim.py": "24cbb07a7505c5a21c1f361100054e6182114569279fdd353554807b9f91762f",
+    "PC/tiny_jtag.py": "001285dd1ac78ab72367a3867073a8d1fdf13b59cded146b7e3b93a16ee482d6"
+  },
+  "measured_start_utc": "2026-11-20T17:59:51.104076+00:00",
+  "measured_finish_utc": "2026-11-20T18:00:32.445698+00:00",
+  "cpu": {
+    "Name": "AMD Ryzen 5 4600H with Radeon Graphics         ",
+    "NumberOfCores": 6,
+    "NumberOfLogicalProcessors": 12
+  },
+  "hardware": {
+    "board": "ALINX AX309 XC6SLX9-2FTG256",
+    "firmware": "stream",
+    "lanes": 4,
+    "port": "COM26"
+  },
+  "operating_clock_mhz": 50,
+  "uart_baud": 1000000,
+  "programming": {
+    "idcode": "24001093",
+    "cable_serial": "20250619a8d001",
+    "done": true,
+    "usercode": "41454545",
+    "bit_sha256": "068aa8965cc43848395383050a6edc4ab2462dfab37f5e6ceab04bd3d4dc4349"
+  },
+  "routed_timing": {
+    "timing_met": true,
+    "minimum_period_ns": 12.721,
+    "static_fmax_mhz": 78.61017215627702
+  },
+  "utilization": {
+    "lut": 2982,
+    "ff": 1988,
+    "dsp": 8,
+    "bram18": 25,
+    "bram9": 0
+  },
+  "runtime": {
+    "python": "3.11.6",
+    "numpy": "2.2.6",
+    "opencv": "4.12.0",
+    "opencv_threads": 4
+  },
+  "comparison_single_eye_credit1": {
+    "cpu_request_median_ms": 0.36805,
+    "fpga_request_median_ms": 41.19385,
+    "cpu_kernel_median_ms": 0.29969999999999997,
+    "fpga_kernel_median_ms": 3.98082,
+    "cpu_eyes_per_s": 2710.1005447302105,
+    "fpga_eyes_per_s": 23.969199770049077,
+    "cpu_kernel_faster_ratio": 13.282682682682685,
+    "cpu_request_faster_ratio": 111.92460263551148
+  },
+  "measured_hardware_eye_rows": 800,
+  "exact_hardware_mismatches": 0,
+  "unique_synthetic_eyes": 10,
+  "iterations": 10,
+  "warmup": 3,
+  "validation": {
+    "software_tests": 132,
+    "optional_training_skipped": 1,
+    "baseline_stages_passed": 6,
+    "stream_p4_cnn": "PASS",
+    "stream_p8_cnn": "PASS",
+    "stream_p4_uart": "PASS",
+    "ise_p4": "PASS",
+    "physical_programming": "PASS",
+    "physical_benchmark": "PASS"
+  },
+  "scope": "Synthetic unlabeled ROI replay; native CPU FP32 vs FPGA fixed point; UART included in request time. No accuracy claim."
+}
