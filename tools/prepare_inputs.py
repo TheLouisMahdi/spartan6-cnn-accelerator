@@ -3,10 +3,11 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import sys
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "PC"))
@@ -14,42 +15,42 @@ from pretrained_eye import CHECKSUM, URL
 import make_fixtures
 
 
+def publish(path, data):
+    if path.is_file() and path.read_bytes() == data:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=path.parent) as temp:
+        staged = Path(temp) / path.name
+        staged.write_bytes(data)
+        staged.replace(path)
+
+
 def prepare(offline=False, cache=None):
-    assets = ROOT / "assets"
-    models = ROOT / "RESULTS/models"
-    for source in assets.rglob("*.json"):
-        target = models / source.relative_to(assets)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if not target.exists():
-            shutil.copyfile(source, target)
-    directory = models / "open-closed-eye-0001"
-    shutil.copyfile(ROOT / "licenses/Apache-2.0-OpenVINO.txt", directory / "LICENSE")
+    directory = ROOT / "RESULTS/models/open-closed-eye-0001"
     model = directory / "model.onnx"
-    if model.exists():
-        raw = model.read_bytes()
-    elif cache:
-        raw = cache.read_bytes()
-    elif offline:
-        raise FileNotFoundError(f"Missing pinned model at {model}")
-    else:
-        with urlopen(URL, timeout=60) as response:
-            raw = response.read()
-    if hashlib.sha384(raw).hexdigest() != CHECKSUM:
-        raise ValueError("Pretrained model checksum mismatch")
-    if not model.exists():
-        temporary = model.with_suffix(".tmp")
-        temporary.write_bytes(raw)
-        temporary.replace(model)
-    fixture = ROOT / "RESEARCH/fixtures"
-    target = fixture / "replay.npz"
-    if not target.exists():
-        with TemporaryDirectory() as temp:
-            make_fixtures.prepare(Path(temp))
-            generated = Path(temp) / target.name
-            expected = json.loads((fixture / "hashes.json").read_text())[target.name]
-            if hashlib.sha256(generated.read_bytes()).hexdigest() != expected:
-                raise ValueError("Synthetic replay checksum mismatch")
-            shutil.copyfile(generated, target)
+    if not model.is_file() or hashlib.sha384(model.read_bytes()).hexdigest() != CHECKSUM:
+        if cache:
+            raw = cache.read_bytes()
+        elif offline:
+            raise FileNotFoundError(f"Verified model unavailable at {model}. Supply --model-cache for offline setup.")
+        else:
+            with urlopen(URL, timeout=60) as response:
+                raw = response.read()
+        if hashlib.sha384(raw).hexdigest() != CHECKSUM:
+            raise ValueError("Pretrained model checksum mismatch")
+        publish(model, raw)
+    publish(directory / "deployment.json", (ROOT / "assets/open-closed-eye-0001/deployment.json").read_bytes())
+    publish(directory / "LICENSE", (ROOT / "licenses/Apache-2.0-OpenVINO.txt").read_bytes())
+
+    fixture = ROOT / "tests/fixtures"
+    replay = ROOT / "RESULTS/fixtures/replay.npz"
+    expected = json.loads((fixture / "hashes.json").read_text())[replay.name]
+    if not replay.is_file() or hashlib.sha256(replay.read_bytes()).hexdigest() != expected:
+        pixels = bytes.fromhex((fixture / "inputs.hex").read_text())
+        raw = make_fixtures.replay_bytes(np.frombuffer(pixels, dtype=np.uint8).reshape(4, 3, 32, 32))
+        if hashlib.sha256(raw).hexdigest() != expected:
+            raise ValueError("Synthetic replay checksum mismatch")
+        publish(replay, raw)
 
 
 if __name__ == "__main__":

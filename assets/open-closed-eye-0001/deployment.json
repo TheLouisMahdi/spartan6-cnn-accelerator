@@ -77,9 +77,6 @@
   "rtl_files_sha256": {
     "omz_biases.hex": "ec0c5b1acaf85fc7fe4eeac538e61d8e16f91d2bdff748c36a221f4ac5adeb31",
     "omz_config.vh": "5a680545709f4f4eda3f6ec58333d95283054e60bfb3b38a3e8eaf9ae656b7a0",
-    "omz_weights.hex": "392fa90251a56f74f1ec911d4f3da830197f45b8d0386f7ea1b6a145fb59debe",
-    "omz_weights0.hex": "479bc933b55af1696fe310ced2ec5c378cc49e7e63c86cc490ac4ff48f56fb07",
-    "omz_weights1.hex": "e4dae739e36ed55c4f2ba0bf3050563adc540e3c2527216cbf5c361707bde917",
-    "omz_weights2.hex": "0c7699d0ce5ce4ae43c27d96c39a2584aaab2630e0c865b4878586c5b2616db3"
+    "omz_weights.hex": "392fa90251a56f74f1ec911d4f3da830197f45b8d0386f7ea1b6a145fb59debe"
   }
 }

@@ -8,7 +8,6 @@ import json
 import math
 import os
 from pathlib import Path
-import subprocess
 from threading import local
 import urllib.request
 
@@ -118,10 +117,6 @@ def prepare(directory=DIRECTORY):
     generated = ROOT / "FPGA/generated"
     weights = np.concatenate([params[f"w{i}"].ravel() for i in range(4)])
     write_hex(generated / "omz_weights.hex", weights, 16)
-    # Three 4096-word banks avoid XST rounding the entire ROM up to 16384 words.
-    for i in range(3):
-        bank = weights[i*4096:(i+1)*4096]
-        write_hex(generated / f"omz_weights{i}.hex", np.pad(bank, (0, 4096-len(bank))), 16)
     bias_values = np.concatenate([params[f"b{i}"] for i in range(4)])
     write_hex(generated / "omz_biases.hex", np.pad(bias_values, (0, 128-len(bias_values))), 48)
     config = f"localparam [31:0] OMZ_FINGERPRINT=32'h{fingerprint:08x};\n"
@@ -141,8 +136,8 @@ def prepare(directory=DIRECTORY):
     if personal.is_file():
         record.update(source='Supervised personal fine-tune of '+URL,sha384=hashlib.sha384(raw).hexdigest(),
                       training_performed=True,personal_training=json.loads(personal.read_text()))
-    record["rtl_files_sha256"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-                                  for p in generated.glob("omz_*")}
+    record["rtl_files_sha256"] = {name: hashlib.sha256((generated / name).read_bytes()).hexdigest()
+                                  for name in ("omz_weights.hex", "omz_biases.hex", "omz_config.vh")}
     (directory / "deployment.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     if not (directory / "LICENSE").exists():
         (directory / "LICENSE").write_bytes(urllib.request.urlopen(LICENSE_URL, timeout=45).read())
@@ -210,25 +205,10 @@ class PretrainedEye:
         return canonical_logits(net.forward("onnx_node_output_0!16").reshape(len(pixels), 2))
 
 
-def main(argv=None):
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("prepare", "status", "verify", "verify-uart"))
-    parser.add_argument("--output", type=Path, help="New output directory for offline verification")
-    parser.add_argument("--pe-count", type=int, choices=(1, 2), default=2)
-    parser.add_argument("--baseline-ref", help="Pre-extraction Git revision for verify-uart cycle comparison")
-    parser.add_argument("--offline", action="store_true", help="Verify local weights with deterministic input fixtures; do not download official example images")
-    args = parser.parse_args(argv)
-    try:
-        if args.action in ("verify", "verify-uart"):
-            if args.output is None:
-                parser.error("verify requires --output pointing to a new directory")
-            from pretrained_verify import verify, verify_uart
-            record = (verify(args.output, args.pe_count, offline=args.offline) if args.action == "verify" else
-                      verify_uart(args.output, args.pe_count, baseline_ref=args.baseline_ref))
-        else:
-            record = prepare() if args.action == "prepare" else json.loads((DIRECTORY / "deployment.json").read_text())
-        read_model()
-        print(json.dumps(record, indent=2))
-        return 0 if record.get("status", "PASS") == "PASS" else 1
-    except (OSError, ValueError, cv2.error, subprocess.SubprocessError) as exc:
-        parser.exit(1, f"PRETRAINED MODEL ERROR: {exc}\n")
+    parser.add_argument("action", choices=("prepare", "status"))
+    args = parser.parse_args()
+    record = prepare() if args.action == "prepare" else json.loads((DIRECTORY / "deployment.json").read_text())
+    read_model()
+    print(json.dumps(record, indent=2))

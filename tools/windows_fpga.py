@@ -13,11 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FPGA = ROOT/"FPGA"
 sys.path.insert(0,str(ROOT/"PC"))
 
-COMMON = ("packet_rx","packet_tx","uart_rx","uart_tx","board_display","key_filter")
-STREAM = ("stream_top","stream_controller","stream_cnn",*COMMON)
-LEGACY = ("eye_top","omz_cnn","command_controller","activity_status","blink_event","binocular_timer",
-          "latency_meter","eye_cnn","eye_cnn_parallel","activation_store","cnn_addresses",
-          "model_store","mac_int8","requantize_q24",*COMMON)
+TOP = "stream_top"
+STREAM = (TOP, "stream_controller", "stream_cnn", "packet_rx", "packet_tx",
+          "uart_rx", "uart_tx", "board_display", "key_filter")
 RECORD = "build.json"
 
 
@@ -64,9 +62,10 @@ def utilization(directory, top):
     timing = timing_file.read_text(errors="replace") if timing_file.is_file() else ""
     clock = re.search(r"Minimum period\s+(?:is\s+|:\s*)?([\d.]+)\s*ns",timing,re.I)
     err = re.search(r"(\d+) timing errors? detected",timing,re.I)
-    met = bool("TS_board_clock" in timing and ((err and int(err[1])==0) or
-               (not err and re.search("all constraints were met",timing,re.I))))
     period = float(clock[1]) if clock else None
+    constraint = re.search(r'Timing constraint:\s*TS_board_clock\s*=\s*PERIOD\s+TIMEGRP\s+"board_clock"\s+([\d.]+)\s*ns', timing, re.I)
+    met = bool(constraint and float(constraint[1]) == 20 and period and 0 < period <= 20
+               and err and int(err[1]) == 0 and "all constraints were met" in timing.lower())
     # The report may list multiple domains. Never derive an Fmax if none was printed.
     return dict(**counts, timing_met=met, reported_min_period_ns=period,
                 reported_fmax_mhz=1000/period if period and period>0 else None)
@@ -101,73 +100,89 @@ def exact_widths(reference):
     return widths
 
 
+def stage_stream_sources(directory, generated, lanes, widths, *, top=TOP, sources=STREAM):
+    (directory/"rtl").mkdir()
+    (directory/"generated").mkdir()
+    for name in sources:
+        shutil.copy2(FPGA/"rtl"/(name+".v"),directory/"rtl")
+    shutil.copy2(FPGA/"rtl/crc16_function.vh",directory/"rtl")
+    hardware_top = directory/"rtl"/(top+".v")
+    top_text = hardware_top.read_text()
+    top_text, count = re.subn(r"\bLANES=\d+", f"LANES={lanes}", top_text, count=1)
+    if count!=1:
+        raise ValueError("Selected top has no lane parameter")
+    if lanes == 8:
+        top_text = top_text.replace("BIAS_INCLUDES_ROUNDING=0", "BIAS_INCLUDES_ROUNDING=1")
+        for name, bits in widths.items():
+            top_text, changed = re.subn(r"\b" + name + r"=\d+", f"{name}={bits}", top_text, count=1)
+            if changed != 1:
+                raise ValueError(f"Missing RTL width parameter {name}")
+    hardware_top.write_text(top_text, encoding="ascii", newline="\r\n")
+    pinned = ["omz_config.vh", *(p.name for p in sorted(generated.glob(f"stream_p{lanes}_*.hex")))]
+    for name in pinned:
+        shutil.copy2(generated/name,directory/"generated")
+    if lanes == 8:
+        # Addition modulo 2^48 commutes with accumulation. Fold the final
+        # rounding constant into each bias once, saving an adder per lane.
+        bias_path = directory / "generated/stream_p8_b.hex"
+        rows = [int(line, 16) for line in bias_path.read_text().split()]
+        mask = (1 << 48) - 1
+        row = 0
+        for channels, shift in zip((10, 20, 50, 2), (14, 14, 15, 15)):
+            for first in range(0, channels, 8):
+                packed = rows[row]
+                for lane in range(min(8, channels - first)):
+                    offset = lane * 48
+                    bias = ((packed >> offset) + (1 << (shift - 1))) & mask
+                    packed = (packed & ~(mask << offset)) | (bias << offset)
+                rows[row] = packed
+                row += 1
+        bias_path.write_text("".join(f"{word:096x}\n" for word in rows), encoding="ascii", newline="\r\n")
+    return pinned
+
+
 def build(args):
     env = dict(os.environ, SPARTAN_ISE_SETTINGS=str(settings_path(args.ise_settings)))
     from accelerator_model import verify_assets, GENERATED
     model = verify_assets()
     directory = args.output.resolve()
     directory.mkdir(parents=True,exist_ok=False)
-    record = dict(status="FAIL", timing_met=False, lanes=args.lanes, model_sha256=model, clock_hz=50000000, baud=1000000)
+    transport = getattr(args, "transport", "uart")
+    top, sources = ("jtag_top", ("jtag_top", "jtag_scan", "stream_cnn")) if transport == "jtag" else (TOP, STREAM)
+    if transport == "jtag" and args.lanes != 8:
+        raise ValueError("The JTAG transport uses the P8 core.")
+    record = dict(status="FAIL", timing_met=False, lanes=args.lanes, model_sha256=model,
+                  clock_hz=50000000, baud=1000000 if transport == "uart" else None, transport=transport)
     try:
-        top = "eye_top" if args.lanes in (1,2) else "stream_top"
-        names = LEGACY if top=="eye_top" else STREAM
-        (directory/"rtl").mkdir()
-        (directory/"generated").mkdir()
-        for name in names:
-            shutil.copy2(FPGA/"rtl"/(name+".v"),directory/"rtl")
-        shutil.copy2(FPGA/"rtl/crc16_function.vh",directory/"rtl")
-        hardware_top = directory/"rtl"/(top+".v")
-        top_text = hardware_top.read_text()
-        param = "PE_COUNT" if top=="eye_top" else "LANES"
-        top_text, count = re.subn(r"\b"+param+r"=\d+",f"{param}={args.lanes}",top_text,count=1)
-        if count!=1:
-            raise ValueError("Selected top has no lane parameter")
+        widths = None
         if args.lanes == 8:
-            top_text = top_text.replace("BIAS_INCLUDES_ROUNDING=0", "BIAS_INCLUDES_ROUNDING=1")
             from accelerator_model import FixedReference
-            record["widths"] = exact_widths(FixedReference())
-            for name, bits in record["widths"].items():
-                top_text, changed = re.subn(r"\b" + name + r"=\d+", f"{name}={bits}", top_text, count=1)
-                if changed != 1:
-                    raise ValueError(f"Missing RTL width parameter {name}")
-        hardware_top.write_text(top_text,encoding="ascii")
-        pinned = ["omz_config.vh"]
-        if top=="eye_top":
-            pinned += ["model_config.vh","model.hex","omz_biases.hex",*(f"omz_weights{i}.hex" for i in range(3))]
-        else:
-            pinned += [p.name for p in sorted(GENERATED.glob(f"stream_p{args.lanes}_*.hex"))]
-        for name in pinned:
-            shutil.copy2(GENERATED/name,directory/"generated")
-        if args.lanes == 8:
-            # Addition modulo 2^48 commutes with accumulation. Fold the final
-            # rounding constant into each bias once, saving an adder per lane.
-            bias_path = directory / "generated/stream_p8_b.hex"
-            rows = [int(line, 16) for line in bias_path.read_text().split()]
-            mask = (1 << 48) - 1
-            row = 0
-            for channels, shift in zip((10, 20, 50, 2), (14, 14, 15, 15)):
-                for first in range(0, channels, 8):
-                    packed = rows[row]
-                    for lane in range(min(8, channels - first)):
-                        offset = lane * 48
-                        bias = ((packed >> offset) + (1 << (shift - 1))) & mask
-                        packed = (packed & ~(mask << offset)) | (bias << offset)
-                    rows[row] = packed
-                    row += 1
-            bias_path.write_text("".join(f"{word:096x}\n" for word in rows), encoding="ascii")
-            record["bias_includes_rounding"] = True
+            widths = exact_widths(FixedReference())
+            record.update(widths=widths, bias_includes_rounding=True)
+        pinned = stage_stream_sources(directory, GENERATED, args.lanes, widths, top=top, sources=sources)
         for name in ("owner_build.tcl","board_pins.ucf","generate_svf.cmd","program.tcl","play_ise_svf.tcl"):
             shutil.copy2(FPGA/name,directory)
-        (directory/"variant.tcl").write_text(f"set top {top}\nset sources {{{' '.join(names)}}}\n"
+        if transport == "jtag":
+            with (directory/"board_pins.ucf").open("a", encoding="ascii") as constraints:
+                constraints.write('\nNET "tap_drck" TNM_NET = "jtag_clock";\n'
+                                  'TIMESPEC "TS_jtag_clock" = PERIOD "jtag_clock" 83.333 ns HIGH 50%;\n')
+        (directory/"variant.tcl").write_text(f"set top {top}\nset sources {{{' '.join(sources)}}}\n"
            f"set roms {{{' '.join(name for name in pinned if name.endswith('.hex'))}}}\n",encoding="ascii")
         invoke(directory,env,"run-ise.cmd", 'call "%SPARTAN_ISE_SETTINGS%"\nif errorlevel 1 exit /b 1\n'
                     'call xtclsh owner_build.tcl\nexit /b %errorlevel%',1800)
-        record.update(utilization(directory,top))
+        record.update(utilization(directory, top))
+        if transport == "jtag":
+            timing = (directory / f"{top}.twr").read_text(errors="replace")
+            constraint = re.search(r'Timing constraint: TS_jtag_clock\b[\s\S]*?'
+                                   r'(\d+) timing errors? detected[\s\S]*?Minimum period is\s+([\d.]+)ns', timing)
+            if not constraint or int(constraint[1]) != 0 or not 0 < float(constraint[2]) <= 83.333:
+                raise RuntimeError("The 12 MHz JTAG timing constraint was not verified.")
+            record["jtag_max_tck_hz"] = 12_000_000
+            record["jtag_min_period_ns"] = float(constraint[2])
         bit = directory/f"{top}.bit"
         if not bit.is_file() or not record["timing_met"]:
             raise RuntimeError("No bitstream with verified 20 ns timing. Inspect implementation reports.")
-        if top!="eye_top":
-            shutil.copyfile(bit,directory/"eye_top.bit")
+        shutil.copyfile(bit, directory/"eye_top.bit")
         invoke(directory,env,"run-impact.cmd",'call "%SPARTAN_ISE_SETTINGS%"\nif errorlevel 1 exit /b 1\n'
                'call impact -batch generate_svf.cmd\nexit /b %errorlevel%',180)
         for name in ("eye_top.bit","eye_top.svf"):
@@ -190,7 +205,7 @@ def build(args):
 def program(args):
     folder = args.output.resolve()
     record = json.loads((folder/RECORD).read_text())
-    if record.get("status")!="PASS" or not record.get("timing_met"):
+    if record.get("status") != "PASS" or record.get("timing_met") is not True or record.get("lanes") not in (4, 8):
         raise ValueError("Program only a completed, timing-checked build")
     checked = record.get("sha256",{})
     required = {"eye_top.bit","eye_top.svf","program.tcl","play_ise_svf.tcl","board_pins.ucf","owner_build.tcl"}
@@ -215,8 +230,9 @@ def main():
     sub = parser.add_subparsers(dest="action",required=True)
     b = sub.add_parser("build")
     b.add_argument("--output",required=True,type=Path)
-    b.add_argument("--lanes",type=int,choices=(1,2,4,8),default=4)
+    b.add_argument("--lanes",type=int,choices=(4,8),default=8)
     b.add_argument("--ise-settings")
+    b.add_argument("--transport", choices=("uart", "jtag"), default="uart")
     p = sub.add_parser("program")
     p.add_argument("--output",required=True,type=Path)
     p.add_argument("--xsdb")

@@ -1,0 +1,67 @@
+{
+  "tool": "Xilinx ISE 14.7",
+  "top": "stream_top",
+  "part": "xc6slx9-2ftg256",
+  "lanes": 8,
+  "model_sha256": "4daa100034482525a26c9afb9297c16580a531189e66e3d2b2ac7d32becfd593",
+  "arithmetic": {
+    "ACT_BITS": 25,
+    "ACC_BITS": 42,
+    "RESULT_BITS": 27,
+    "bias_includes_rounding": true
+  },
+  "clock": {
+    "constraint": "TS_board_clock",
+    "target_period_ns": 20,
+    "post_route_minimum_period_ns": 19.421,
+    "setup_errors": 0,
+    "hold_errors": 0,
+    "all_constraints_met": true
+  },
+  "all_signals_routed": true,
+  "resources": {
+    "slice_luts": {
+      "used": 5239,
+      "available": 5720
+    },
+    "slice_registers": {
+      "used": 2624,
+      "available": 11440
+    },
+    "occupied_slices": {
+      "used": 1392,
+      "available": 1430
+    },
+    "dsp48a1": {
+      "used": 12,
+      "available": 16
+    },
+    "ramb16bwer": {
+      "used": 27,
+      "available": 32
+    },
+    "ramb8bwer": {
+      "used": 2,
+      "available": 64
+    }
+  },
+  "input_sha256": {
+    "FPGA/rtl/stream_top.v": "e9861f0d2f85e1c7920b149a8eb86cc051d9d1d2e3944dd83931f8de2251e158",
+    "FPGA/generated/stream_p8_b.hex": "c5791241ceee534e82162a0be832de64504ff560e6e1afe92c5ff92e4060d0f6",
+    "FPGA/board_pins.ucf": "589a810cacf33a88b0b73d70389bf2577b407648883720bdd9d20e4e0a97f57a",
+    "FPGA/owner_build.tcl": "9a5c6bb206c51a1a435a8346af5003c3e7b1bceee6097cb0f0f2b66c253dbeb1"
+  },
+  "routed_rtl_and_rom_sha256_reference": "embedded.json#/link/design_sha256",
+  "build_manifest_sha256": "12dcb593ad03766a44363799522d32883ae51b8f45ef1cb49410d2e55b1b1531",
+  "bitstream_sha256": "8418391679836c0ebedac7d52389a053af499ec69c11bf0458e7c5e369db8e74",
+  "report_sha256": {
+    "stream_top.par": "2cde25165befd7f1ba468985e37b18483444532b0212ad057aaa4ca5eb13dea9",
+    "stream_top.syr": "5e6e08cca3604dee6c2c8d9a5937c4962f5dd38b690b27435019e826e96ccc43",
+    "stream_top.twr": "6a0f3cfee27e432bfb8f10097e50bf065a905de0cf2aee6be389cffdad197e17",
+    "stream_top_map.mrp": "0500e674a96faa3d33f7b56f4e2b5b887e7becedb5e55745c2bbe977b44d0da6"
+  },
+  "specialized_input_sha256": {
+    "rtl/stream_top.v": "f5b67b69f363a79a7d6558dbf135edf1f75427c09ea1aed4f3b97c0cf93dcc7f",
+    "generated/stream_p8_b.hex": "7d18c6e92dff7a46a678c1d7f1ffd934c46c9e32ba117cb40c18c7ca4b895ee6"
+  }
+}

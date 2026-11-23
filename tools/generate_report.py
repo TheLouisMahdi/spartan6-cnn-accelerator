@@ -56,14 +56,6 @@ def pair_speedups(runs):
             same=lambda r:(r["unit"],r["batch"])==(fpga["unit"],fpga["batch"])
             candidates=[("CPU versus board",run,r,"cpu_model_ms_median") for r in run["summary"]
                         if r["backend"]=="cpu" and same(r) and r["credit"]==fpga["credit"]]
-            if run["hardware"]["firmware"]=="stream":
-                for old in runs:
-                    if (not old["hardware"] or not old["hardware"]["firmware"].startswith("legacy")
-                            or (run["model_sha256"],run["input_sha256"],run["iterations"],run["warmup"],run["clock_hz"])
-                            != (old["model_sha256"],old["input_sha256"],old["iterations"],old["warmup"],old["clock_hz"])):
-                        continue
-                    candidates.extend(("Original FPGA versus stream FPGA",old,r,"compute_ms_median")
-                                      for r in old["summary"] if r["backend"]=="fpga" and same(r))
             for kind,base_report,base,key in candidates:
                 scopes=(("kernel",base[key],fpga["compute_ms_median"]),
                         ("prepared-input request",base["elapsed_ms_median"],fpga["elapsed_ms_median"]))
@@ -108,13 +100,34 @@ def main():
     resource_keys=("path","lanes","status","timing_met","lut","ff","dsp","bram18","bram9","reported_fmax_mhz")
     resources=[{key:build.get(key) for key in resource_keys} for build in builds]
     speedups=pair_speedups(runs)
+    split_pairs=[]
+    for index,run in enumerate(runs,1):
+        checks=run.get("checks",{})
+        if "cpu_pair_ms" not in checks:
+            continue
+        split_pairs.append(dict(run=index,**checks))
+        cpu=checks["cpu_pair_ms"]
+        timings=[("cpu", "CPU FP32", cpu)]
+        if checks["right_backend"] == "physical_fpga":
+            hybrid=checks["physical_hybrid_pair_ms"]
+            variant=f"CPU left + FPGA P{run['hardware']['lanes']} right"
+            timings.append(("hybrid", variant, hybrid))
+            speedups.append(dict(run=index,comparison="CPU versus split eyes",scope="prepared pair through joined decisions",
+                                 unit="eye pair",batch=1,credit=None,baseline="CPU FP32",candidate=variant,
+                                 baseline_median_ms=cpu["median"],candidate_median_ms=hybrid["median"],speedup=checks["measured_speedup"]))
+        for backend,variant,timing in timings:
+            pairs_per_second=1000/timing["mean"]
+            measured.append(dict(run=index,backend=backend,variant=variant,unit="eye pair",batch=1,credit=None,
+                                 complete_frames=timing["n"],eyes=2*timing["n"],elapsed_ms_median=timing["median"],
+                                 elapsed_ms_p95=timing["p95"],complete_frames_per_s=pairs_per_second,
+                                 eyes_per_s=2*pairs_per_second,kernel_eyes_per_s=None))
     live=[live_summary(path) for path in a.live]
     a.output.mkdir(parents=True,exist_ok=False)
     write_csv(a.output/"timing.csv",measured)
     write_csv(a.output/"speedups.csv",speedups)
     write_csv(a.output/"ise.csv",resources)
     plot(a.output/"throughput.svg",measured)
-    (a.output/"combined.json").write_text(json.dumps(dict(timing=measured,speedups=speedups,builds=resources,live=live),
+    (a.output/"combined.json").write_text(json.dumps(dict(timing=measured,speedups=speedups,split_pairs=split_pairs,builds=resources,live=live),
                                   indent=2,allow_nan=False)+"\n",encoding="utf-8")
     lines=["# Measurements from supplied run records","","| Run | Backend | Batch unit | Batch | Credit | Median request (ms) | p95 request (ms) | Eyes/s | Paired frames/s |",
            "|---:|---|---|---:|---:|---:|---:|---:|---:|"]
@@ -125,6 +138,14 @@ def main():
                      f"{row['eyes_per_s']:.2f} | {'-' if pairs is None else f'{pairs:.2f}'} |")
     lines.extend(["","Prepared-input timings include backend input handling. CPU model and FPGA CNN cycles are reported separately in timing.csv.",
                   "A speedup below 1 means the candidate took longer for that scope. Compare rows with the same workload."])
+    if split_pairs:
+        modes={"cpu":"CPU baseline", "rtl_simulation":"RTL replay (functional check)", "physical_fpga":"physical FPGA"}
+        lines.extend(["", "| Run | Right eye | Complete input pairs | Incomplete frames skipped | Right-eye score mismatches | Joined state mismatches |",
+                      "|---:|---|---:|---:|---:|---:|"])
+        for item in split_pairs:
+            errors=[item[k] for k in ("right_fpga_logit_mismatches","paired_state_mismatches")]
+            lines.append(f"| {item['run']} | {modes[item['right_backend']]} | {item['paired_frames']} | {item['incomplete_frames_skipped']} | "
+                         + " | ".join(str(n) if n is not None else '-' for n in errors) + " |")
     if speedups:
         lines.extend(["","| Baseline | Candidate | Scope | Batch unit | Batch | Credit | Speedup |",
                       "|---|---|---|---|---:|---:|---:|"])

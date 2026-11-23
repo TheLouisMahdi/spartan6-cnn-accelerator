@@ -6,13 +6,13 @@ module stream_cnn #(parameter integer LANES=4, parameter integer BIAS_INCLUDES_R
     output reg signed [31:0] native0=0, native1=0,
     output reg [31:0] cycles=0, active_cycles=0);
     `include "generated/omz_config.vh"
-    localparam IDLE=0, BIAS=1, ISSUE=2, DRAIN1=3, DRAIN2=4, DRAIN3=5,
-        QUANT=6, WRITE=7, ADVANCE=8;
+    localparam IDLE=0, ISSUE=1, DRAIN1=2, DRAIN2=3, DRAIN3=4,
+        QUANT=5, WRITE=6, ADVANCE=7;
     localparam L0_WORDS=((10+LANES-1)/LANES)*27;
     localparam L1_END=L0_WORDS+((20+LANES-1)/LANES)*90;
     localparam L2_END=L1_END+((50+LANES-1)/LANES)*180;
 
-    reg [3:0] state=IDLE;
+    reg [2:0] state=IDLE;
     reg [1:0] layer=0, cell_index=0, kx=0, ky=0;
     reg [3:0] x=0, y=0, writer=0;
     reg [5:0] channel=0;
@@ -108,7 +108,8 @@ module stream_cnn #(parameter integer LANES=4, parameter integer BIAS_INCLUDES_R
         always @(posedge clk) begin
             if(read_valid && live) begin lo<=lower*weight; hi<=upper*weight; end
             if(multiply_valid && live) product<=lo_ext+hi_shift;
-            if(state==BIAS && live) accumulator<=bias_word[i*48 +: 48];
+            // The first read leaves three clocks before its product reaches the accumulator.
+            if(state==ISSUE && !read_valid && live) accumulator<=bias_word[i*48 +: 48];
             else if(product_valid && live) accumulator<=accumulator+product;
             if(reset || (state==IDLE && start)) maximum<=0;
             else if(state==QUANT && live) begin
@@ -133,9 +134,8 @@ module stream_cnn #(parameter integer LANES=4, parameter integer BIAS_INCLUDES_R
                 x<=0; y<=0; channel<=0; group_id<=0; term<=0; kx<=0; ky<=0;
                 channel_base<=0; weight_base<=0; output_index<=0;
                 max0<=32'sh80000000; max1<=32'sh80000000;
-                state<=BIAS;
+                state<=ISSUE;
             end
-            BIAS: state<=ISSUE;
             ISSUE: if(term==terms-1'b1) state<=DRAIN1;
                    else begin
                        term<=term+1'b1;
@@ -158,7 +158,7 @@ module stream_cnn #(parameter integer LANES=4, parameter integer BIAS_INCLUDES_R
             end
             QUANT: if(layer>=2 || cell_index==3) begin
                        cell_index<=0; writer<=0; write_index<=output_index; state<=WRITE;
-                   end else begin cell_index<=cell_index+1'b1; state<=BIAS; end
+                   end else begin cell_index<=cell_index+1'b1; state<=ISSUE; end
             WRITE: begin
                 if(layer==3) begin
                     if(writer_channel==0 && write_value>max0) max0<=write_value;
@@ -168,7 +168,7 @@ module stream_cnn #(parameter integer LANES=4, parameter integer BIAS_INCLUDES_R
                 else begin writer<=writer+1'b1; write_index<=write_index+plane; end
             end
             ADVANCE: begin
-                state<=BIAS;
+                state<=ISSUE;
                 if(x==last_xy && y==last_xy) begin
                     x<=0; y<=0; group_id<=group_id+1'b1;
                     if(next_channel>=channels) begin

@@ -2,46 +2,15 @@
 from collections import deque
 from dataclasses import dataclass
 import secrets
-import struct
 import time
 import hashlib
 
-from fpga_host import FPGAClient, PacketReader, encode_packet
+from fpga_host import (BAUD, CAPS, CAPABILITY, CLOCK_HZ, EYE_RX_BYTES, EYE_TX_BYTES, FIRST, HALF, HELLO,
+                       MASK, META, PIXELS, REJECT, REPLY, RESULT, SECOND, Eye, LinkError, PacketReader,
+                       decode_eye, encode_packet, eye_packets)
 from pretrained_eye import read_model
 
-CLOCK_HZ = 50_000_000
-BAUD = 1_000_000
 MODEL_ID = int(hashlib.sha256(read_model()).hexdigest()[:8],16)
-PIXELS = 3072
-HALF = PIXELS // 2
-MASK = 0xFFFFFFFF
-HELLO, FIRST, SECOND = 0x30, 0x31, 0x32
-CAPS, RESULT, REJECT = 0xB0, 0xB2, 0xBF
-CAPABILITY = struct.Struct("<BBBBIIHH")
-META = struct.Struct("<IQB")
-REPLY = struct.Struct("<BBIQBiiIIIIII")
-EYE_TX_BYTES = PIXELS + META.size + 24
-EYE_RX_BYTES = REPLY.size + 12
-
-
-class LinkError(RuntimeError):
-    """Hardware unavailable, incompatible, or rejected in-flight data."""
-
-
-@dataclass(frozen=True)
-class Eye:
-    frame_id: int
-    capture_ns: int
-    side: int
-    pixels: object
-
-    def raw(self):
-        data = self.pixels.tobytes(order="C")
-        if (self.side not in (0, 1) or not 0 <= self.frame_id <= MASK
-                or not 0 <= self.capture_ns < 2**64
-                or self.pixels.shape != (3, 32, 32) or self.pixels.dtype.name != "uint8"):
-            raise ValueError("Expected frame uint32, time uint64, side 0/1 and BGR uint8 CHW32")
-        return data
 
 
 @dataclass(frozen=True)
@@ -57,23 +26,7 @@ class HardwareEye:
     read_wait_ms: float | None
     request_ms: float
     received_ns: int
-
-
-def eye_packets(eye, sequence):
-    data = eye.raw()
-    prefix = META.pack(eye.frame_id, eye.capture_ns, eye.side)
-    return encode_packet(FIRST, sequence, prefix + data[:HALF]) + encode_packet(SECOND, sequence, data[HALF:])
-
-
-def decode_eye(payload, eye, count):
-    if len(payload) != REPLY.size:
-        raise LinkError("Unexpected eye result length")
-    status, decision, frame, stamp, side, closed, opened, cycles, active, service, stalls, samples, errors = REPLY.unpack(payload)
-    if status or (frame, stamp, side) != (eye.frame_id, eye.capture_ns, eye.side) or samples != count:
-        raise LinkError("Wrong FPGA result identity, status, or completion counter")
-    if decision != int(closed > opened) or not 0 < active <= cycles <= service or stalls != cycles - active:
-        raise LinkError("Invalid FPGA class or timing counters")
-    return (opened, closed), cycles, active, service, stalls, errors
+    started_ns: int | None = None
 
 
 class StreamLink:
@@ -174,7 +127,8 @@ class StreamLink:
                     raise LinkError("Board reported additional UART receive errors")
                 self.last_errors = errors
                 results.append(HardwareEye(eye, sequence, logits, cycles, active, service, stalls,
-                                           write_ns/1e6, wait_ns/1e6, (arrived-started)/1e6, arrived))
+                                           write_ns/1e6, wait_ns/1e6, (arrived-started)/1e6, arrived,
+                                           started_ns=started))
             if self.inbox:
                 raise LinkError("Unexpected extra FPGA result after batch")
         except Exception:
@@ -182,44 +136,3 @@ class StreamLink:
             raise
         self.sequence = encoded[-1][1]
         return results
-
-
-class LegacyLink:
-    """Same ROI bytes through the preserved stop-and-wait P1/P2 baseline."""
-    def __init__(self, port, lanes):
-        self.client = FPGAClient(port, BAUD, timeout=0.75)
-        self.lanes = lanes
-        try:
-            info = self.client.ping()
-            if info["method_id"] != 4 or not info["model_loaded"] or info["fingerprint"] != MODEL_ID:
-                raise LinkError("Expected the original OMZ UART bitstream")
-        except Exception:
-            self.close()
-            raise
-
-    def close(self):
-        self.client.close()
-
-    def infer(self, eyes):
-        result = []
-        for eye in eyes:
-            raw = eye.raw()
-            start = time.perf_counter_ns()
-            for offset in range(0, len(raw), 1024):
-                self.client.request(0x20, struct.pack("<H", offset) + raw[offset:offset+1024])
-            payload, _ = self.client.request(0x21)
-            end = time.perf_counter_ns()
-            if len(payload) != 17:
-                raise LinkError("Legacy OMZ returned the wrong result length")
-            closed, opened, cycles, fingerprint = struct.unpack_from("<iiII", payload, 1)
-            expected_cycles = {1: 731676, 2: 367739}
-            if fingerprint != MODEL_ID:
-                raise LinkError("Legacy model ID mismatch")
-            # The original ping does not report lanes. Validate against the exact
-            # cycle signature from the unchanged baseline FSM before labeling data.
-            if cycles != expected_cycles[self.lanes]:
-                raise LinkError(f"Legacy P{self.lanes} timing signature mismatch ({cycles} cycles)")
-            result.append(HardwareEye(eye, self.client.sequence, (opened, closed), cycles,
-                                      None, None, None, None,
-                                      None, (end-start)/1e6, end))
-        return result

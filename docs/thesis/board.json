@@ -1,0 +1,597 @@
+{
+  "version": 1,
+  "observed_utc": "2026-11-23T18:06:05.034643+00:00",
+  "clock_hz": 50000000,
+  "baud": 1000000,
+  "jtag_clock_hz": null,
+  "lanes": 8,
+  "transport": "uart",
+  "model_sha256": "4daa100034482525a26c9afb9297c16580a531189e66e3d2b2ac7d32becfd593",
+  "crop_count": 4,
+  "repeats_per_crop": 5,
+  "cpu": {
+    "cpu": "MicroBlaze",
+    "frequency_hz": 50000000,
+    "compiler": "mb-gcc.exe (GCC) 4.6.4 20120924 (Xilinx 14.1 Build EDK_P.13 28 Sep 2013)",
+    "flags": [
+      "-std=c99",
+      "-g",
+      "-O3",
+      "-mcpu=v8.50.c",
+      "-mno-xl-soft-mul",
+      "-mxl-multiply-high",
+      "-mxl-barrel-shift"
+    ],
+    "model_sha256": "4daa100034482525a26c9afb9297c16580a531189e66e3d2b2ac7d32becfd593",
+    "inputs_sha256": "4999f39e5e0fa3faeb74820ab4e7daefed75089d03229b3932da549335fba505",
+    "source_sha256": "0c3cb09a9942956130971fa1e9e9c064389d3792c80defa820b54c0e2bb0cf94",
+    "elf_sha256": "c53e4ed1f37e8be3084fb4dfe209b7dcffe59de3a82ce05ca01cc1a962b4716b",
+    "instruction_floor_per_eye": [
+      14099999,
+      14139999,
+      14119999,
+      14119999
+    ],
+    "scores": [
+      [
+        -162944,
+        -779701
+      ],
+      [
+        508427,
+        -733676
+      ],
+      [
+        -93746,
+        -45623
+      ],
+      [
+        34055,
+        77191
+      ]
+    ],
+    "iss": "Xilinx XMD 14.7, mb sim",
+    "iss_script_sha256": "40e0dfef6e11af94ad32b36c7b4f0e62059c2a4b8f2d9d325f72190f09eab929",
+    "end_address": 77704,
+    "timing_scope": "Normalization through both output scores. Conservative executed-instruction floor, converted with one instruction per clock. Cache, pipeline and external-memory stalls omitted."
+  },
+  "uart_request_bytes": 3109,
+  "uart_reply_bytes": 59,
+  "measurements": [
+    [
+      {
+        "logits": [
+          -162944,
+          -779701
+        ],
+        "cycles": 122368,
+        "sequence": 2045700098,
+        "uart_ms": 38.8319,
+        "host_write_ms": 25.8319,
+        "host_read_wait_ms": 12.9395
+      },
+      {
+        "logits": [
+          -162944,
+          -779701
+        ],
+        "cycles": 122368,
+        "sequence": 2045700102,
+        "uart_ms": 39.1339,
+        "host_write_ms": 25.944,
+        "host_read_wait_ms": 13.1342
+      },
+      {
+        "logits": [
+          -162944,
+          -779701
+        ],
+        "cycles": 122368,
+        "sequence": 2045700106,
+        "uart_ms": 41.0378,
+        "host_write_ms": 26.0488,
+        "host_read_wait_ms": 14.9231
+      },
+      {
+        "logits": [
+          -162944,
+          -779701
+        ],
+        "cycles": 122368,
+        "sequence": 2045700110,
+        "uart_ms": 38.8929,
+        "host_write_ms": 25.9138,
+        "host_read_wait_ms": 12.9378
+      },
+      {
+        "logits": [
+          -162944,
+          -779701
+        ],
+        "cycles": 122368,
+        "sequence": 2045700114,
+        "uart_ms": 38.9633,
+        "host_write_ms": 25.9171,
+        "host_read_wait_ms": 13.0036
+      }
+    ],
+    [
+      {
+        "logits": [
+          508427,
+          -733676
+        ],
+        "cycles": 122368,
+        "sequence": 2045700099,
+        "uart_ms": 38.9668,
+        "host_write_ms": 26.114,
+        "host_read_wait_ms": 12.7649
+      },
+      {
+        "logits": [
+          508427,
+          -733676
+        ],
+        "cycles": 122368,
+        "sequence": 2045700103,
+        "uart_ms": 38.8107,
+        "host_write_ms": 25.9519,
+        "host_read_wait_ms": 12.7919
+      },
+      {
+        "logits": [
+          508427,
+          -733676
+        ],
+        "cycles": 122368,
+        "sequence": 2045700107,
+        "uart_ms": 40.9279,
+        "host_write_ms": 25.9313,
+        "host_read_wait_ms": 14.949
+      },
+      {
+        "logits": [
+          508427,
+          -733676
+        ],
+        "cycles": 122368,
+        "sequence": 2045700111,
+        "uart_ms": 41.0546,
+        "host_write_ms": 26.1072,
+        "host_read_wait_ms": 14.8909
+      },
+      {
+        "logits": [
+          508427,
+          -733676
+        ],
+        "cycles": 122368,
+        "sequence": 2045700115,
+        "uart_ms": 39.8847,
+        "host_write_ms": 25.9093,
+        "host_read_wait_ms": 13.9123
+      }
+    ],
+    [
+      {
+        "logits": [
+          -93746,
+          -45623
+        ],
+        "cycles": 122368,
+        "sequence": 2045700100,
+        "uart_ms": 39.9302,
+        "host_write_ms": 25.8963,
+        "host_read_wait_ms": 13.9539
+      },
+      {
+        "logits": [
+          -93746,
+          -45623
+        ],
+        "cycles": 122368,
+        "sequence": 2045700104,
+        "uart_ms": 38.8532,
+        "host_write_ms": 25.792,
+        "host_read_wait_ms": 12.9952
+      },
+      {
+        "logits": [
+          -93746,
+          -45623
+        ],
+        "cycles": 122368,
+        "sequence": 2045700108,
+        "uart_ms": 38.8761,
+        "host_write_ms": 25.998,
+        "host_read_wait_ms": 12.8325
+      },
+      {
+        "logits": [
+          -93746,
+          -45623
+        ],
+        "cycles": 122368,
+        "sequence": 2045700112,
+        "uart_ms": 38.7889,
+        "host_write_ms": 25.9276,
+        "host_read_wait_ms": 12.8101
+      },
+      {
+        "logits": [
+          -93746,
+          -45623
+        ],
+        "cycles": 122368,
+        "sequence": 2045700116,
+        "uart_ms": 38.782,
+        "host_write_ms": 25.9551,
+        "host_read_wait_ms": 12.7854
+      }
+    ],
+    [
+      {
+        "logits": [
+          34055,
+          77191
+        ],
+        "cycles": 122368,
+        "sequence": 2045700101,
+        "uart_ms": 38.8789,
+        "host_write_ms": 25.901,
+        "host_read_wait_ms": 12.9129
+      },
+      {
+        "logits": [
+          34055,
+          77191
+        ],
+        "cycles": 122368,
+        "sequence": 2045700105,
+        "uart_ms": 38.8103,
+        "host_write_ms": 25.8167,
+        "host_read_wait_ms": 12.9475
+      },
+      {
+        "logits": [
+          34055,
+          77191
+        ],
+        "cycles": 122368,
+        "sequence": 2045700109,
+        "uart_ms": 39.0119,
+        "host_write_ms": 25.9824,
+        "host_read_wait_ms": 12.9769
+      },
+      {
+        "logits": [
+          34055,
+          77191
+        ],
+        "cycles": 122368,
+        "sequence": 2045700113,
+        "uart_ms": 40.0018,
+        "host_write_ms": 25.9844,
+        "host_read_wait_ms": 13.9592
+      },
+      {
+        "logits": [
+          34055,
+          77191
+        ],
+        "cycles": 122368,
+        "sequence": 2045700117,
+        "uart_ms": 40.0731,
+        "host_write_ms": 26.2015,
+        "host_read_wait_ms": 13.8037
+      }
+    ]
+  ],
+  "pairs": [
+    {
+      "crops": [
+        0,
+        1
+      ],
+      "measurements": [
+        {
+          "uart_ms": 69.8405,
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              508427,
+              -733676
+            ]
+          ]
+        },
+        {
+          "uart_ms": 69.9898,
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              508427,
+              -733676
+            ]
+          ]
+        },
+        {
+          "uart_ms": 69.8505,
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              508427,
+              -733676
+            ]
+          ]
+        },
+        {
+          "uart_ms": 69.9517,
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              508427,
+              -733676
+            ]
+          ]
+        },
+        {
+          "uart_ms": 70.8822,
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              508427,
+              -733676
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "crops": [
+        2,
+        3
+      ],
+      "measurements": [
+        {
+          "uart_ms": 72.0727,
+          "scores": [
+            [
+              -93746,
+              -45623
+            ],
+            [
+              34055,
+              77191
+            ]
+          ]
+        },
+        {
+          "uart_ms": 74.0611,
+          "scores": [
+            [
+              -93746,
+              -45623
+            ],
+            [
+              34055,
+              77191
+            ]
+          ]
+        },
+        {
+          "uart_ms": 70.1741,
+          "scores": [
+            [
+              -93746,
+              -45623
+            ],
+            [
+              34055,
+              77191
+            ]
+          ]
+        },
+        {
+          "uart_ms": 70.0651,
+          "scores": [
+            [
+              -93746,
+              -45623
+            ],
+            [
+              34055,
+              77191
+            ]
+          ]
+        },
+        {
+          "uart_ms": 75.9684,
+          "scores": [
+            [
+              -93746,
+              -45623
+            ],
+            [
+              34055,
+              77191
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "crops": [
+        1,
+        3
+      ],
+      "measurements": [
+        {
+          "uart_ms": 70.0133,
+          "scores": [
+            [
+              508427,
+              -733676
+            ],
+            [
+              34055,
+              77191
+            ]
+          ]
+        },
+        {
+          "uart_ms": 70.1381,
+          "scores": [
+            [
+              508427,
+              -733676
+            ],
+            [
+              34055,
+              77191
+            ]
+          ]
+        },
+        {
+          "uart_ms": 69.8227,
+          "scores": [
+            [
+              508427,
+              -733676
+            ],
+            [
+              34055,
+              77191
+            ]
+          ]
+        },
+        {
+          "uart_ms": 69.9912,
+          "scores": [
+            [
+              508427,
+              -733676
+            ],
+            [
+              34055,
+              77191
+            ]
+          ]
+        },
+        {
+          "uart_ms": 69.8845,
+          "scores": [
+            [
+              508427,
+              -733676
+            ],
+            [
+              34055,
+              77191
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "crops": [
+        0,
+        0
+      ],
+      "measurements": [
+        {
+          "uart_ms": 69.8014,
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              -162944,
+              -779701
+            ]
+          ]
+        },
+        {
+          "uart_ms": 69.8664,
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              -162944,
+              -779701
+            ]
+          ]
+        },
+        {
+          "uart_ms": 70.0806,
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              -162944,
+              -779701
+            ]
+          ]
+        },
+        {
+          "uart_ms": 72.0085,
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              -162944,
+              -779701
+            ]
+          ]
+        },
+        {
+          "uart_ms": 70.1334,
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              -162944,
+              -779701
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "cpu_floor_min_ms": 281.99998,
+    "board_uart_min_ms": 38.782,
+    "board_uart_median_ms": 38.96505,
+    "board_uart_max_ms": 41.0546,
+    "min_cpu_floor_over_max_board_uart": 6.868900927058113,
+    "exact_score_matches": 20,
+    "paired_cpu_floor_total_ms": 2258.79984,
+    "paired_board_uart_worst_total_ms": 288.9972,
+    "paired_speedup_floor": 7.815992127259364,
+    "exact_pair_matches": 20
+  },
+  "scope": "Physical AX309 UART request through host reply receipt. MicroBlaze XMD instruction floor at 50 MHz."
+}

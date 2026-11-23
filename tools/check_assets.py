@@ -11,9 +11,10 @@ from accelerator_model import verify_assets
 
 def main():
     model = verify_assets()
-    fixture = ROOT/"RESEARCH/fixtures"
+    fixture = ROOT/"tests/fixtures"
     for name, expected in json.loads((fixture/"hashes.json").read_text()).items():
-        if hashlib.sha256((fixture/name).read_bytes()).hexdigest()!=expected:
+        path = ROOT/"RESULTS/fixtures"/name if name == "replay.npz" else fixture/name
+        if hashlib.sha256(path.read_bytes()).hexdigest()!=expected:
             raise ValueError(f"Golden asset hash mismatch: {name}")
     print(f"Verified packaged model and fixture SHA256. OMZ {model}")
 

@@ -1,0 +1,15 @@
+{
+  "window_ms": 15000,
+  "minimum_coverage": 0.70,
+  "ready_ms": 3000,
+  "sustained_closure_ms": 3000,
+  "fraction_min_observed_ms": 8000,
+  "enter_closed_fraction": 0.25,
+  "enter_confirmation_ms": 4000,
+  "clear_closed_fraction": 0.12,
+  "clear_confirmation_ms": 8000,
+  "trend_rise_seconds": 30,
+  "trend_fall_seconds": 60,
+  "trend_rise_pp_per_second": 1.0,
+  "trend_fall_pp_per_second": 0.5
+}

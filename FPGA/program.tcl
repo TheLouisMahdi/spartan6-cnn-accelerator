@@ -1,12 +1,11 @@
 set directory [file dirname [file normalize [info script]]]
 proc main {directory} {
     cd $directory
-    set build_sources {board_pins.ucf create_project.tcl build.tcl}
-    if {[file exists owner_build.tcl]} {set build_sources {board_pins.ucf owner_build.tcl variant.tcl}}
+    set build_sources {board_pins.ucf owner_build.tcl variant.tcl}
     foreach source [concat [glob -nocomplain rtl/*.v rtl/*.vh generated/*.hex generated/*.vh] $build_sources] {
-        if {[file mtime $source] > [file mtime eye_top.bit]} {error "Stale bitstream: $source changed; run build.cmd before programming"}
+        if {[file mtime $source] > [file mtime eye_top.bit]} {error "Stale bitstream: $source changed; use scripts/Build-FPGA.ps1 before programming"}
     }
-    if {[file mtime eye_top.svf] < [file mtime eye_top.bit]} {error {Stale SVF: run build.cmd}}
+    if {[file mtime eye_top.svf] < [file mtime eye_top.bit]} {error {Stale SVF: use scripts/Build-FPGA.ps1}}
     connect -url tcp:127.0.0.1:3121
     jtag targets -set -filter {name == "xc6slx9"} -timeout 5
     set devices {}

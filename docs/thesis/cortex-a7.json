@@ -1,0 +1,63 @@
+{
+  "cpu": "Cortex-A7",
+  "cores": 1,
+  "frequency_hz": 800000000,
+  "max_issue_per_cycle": 2,
+  "precision": "fixed-point",
+  "execution": "Unicorn Cortex-A7 ARMv7-A, ARM state",
+  "compiler": "arm-xilinx-eabi-gcc.exe (GCC) 12.2.0",
+  "flags": [
+    "-O3",
+    "-std=c99",
+    "-mcpu=cortex-a7",
+    "-marm",
+    "-mfpu=neon-vfpv4",
+    "-mfloat-abi=softfp",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-nostdlib",
+    "-fno-unwind-tables",
+    "-fno-asynchronous-unwind-tables"
+  ],
+  "model_sha256": "4daa100034482525a26c9afb9297c16580a531189e66e3d2b2ac7d32becfd593",
+  "input_sha256": "4999f39e5e0fa3faeb74820ab4e7daefed75089d03229b3932da549335fba505",
+  "source_sha256": "0c3cb09a9942956130971fa1e9e9c064389d3792c80defa820b54c0e2bb0cf94",
+  "binary_sha256": "9af3894a30fde583a539379a34e169008d064929dc1fcd5de800b4b0f92ab7b8",
+  "instruction_slots": [
+    2176535,
+    2176535,
+    2176535,
+    2176535
+  ],
+  "scores": [
+    [
+      -162944,
+      -779701
+    ],
+    [
+      508427,
+      -733676
+    ],
+    [
+      -93746,
+      -45623
+    ],
+    [
+      34055,
+      77191
+    ]
+  ],
+  "eye_floor_ms": [
+    1.360335,
+    1.360335,
+    1.360335,
+    1.360335
+  ],
+  "pair_floor_ms": [
+    2.72067,
+    2.72067,
+    2.72067,
+    2.72067
+  ],
+  "scope": "Optimistic instruction-issue floor. Cache, dependency, branch and memory stalls are omitted."
+}

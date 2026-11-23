@@ -1,0 +1,54 @@
+{
+  "source": "rtl_simulation",
+  "clock_hz": 50000000,
+  "model_sha256": "4daa100034482525a26c9afb9297c16580a531189e66e3d2b2ac7d32becfd593",
+  "rtl_sha256": "c6bd40eb38db883ae211b6f4bdd352b95451198aef75d6b64fe66ff6189e3e04",
+  "inputs_sha256": "4999f39e5e0fa3faeb74820ab4e7daefed75089d03229b3932da549335fba505",
+  "expected_sha256": "b022277e81a02b261bd2abd8f7e6398446e9746fbb7530c6abdfae196f8eb9f6",
+  "lanes": {
+    "4": {
+      "cycles_per_eye": 195397,
+      "active_cycles": 175940,
+      "scores": [
+        [
+          -162944,
+          -779701
+        ],
+        [
+          508427,
+          -733676
+        ],
+        [
+          -93746,
+          -45623
+        ],
+        [
+          34055,
+          77191
+        ]
+      ]
+    },
+    "8": {
+      "cycles_per_eye": 122368,
+      "active_cycles": 108440,
+      "scores": [
+        [
+          -162944,
+          -779701
+        ],
+        [
+          508427,
+          -733676
+        ],
+        [
+          -93746,
+          -45623
+        ],
+        [
+          34055,
+          77191
+        ]
+      ]
+    }
+  }
+}

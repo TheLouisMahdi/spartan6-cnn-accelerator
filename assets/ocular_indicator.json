@@ -1,0 +1,11 @@
+{
+  "version": "experimental-ocular-v1",
+  "window_ms": 60000,
+  "minimum_coverage": 0.8,
+  "minimum_observed_ms": 30000,
+  "moderate_closed_fraction": 0.15,
+  "high_closed_fraction": 0.35,
+  "moderate_closure_ms": 800,
+  "high_closure_ms": 2000,
+  "scope": "Proposed engineering heuristic; no tuning on test labels; not a validated fatigue classifier"
+}

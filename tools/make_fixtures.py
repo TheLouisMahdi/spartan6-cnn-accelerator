@@ -8,7 +8,7 @@ import zipfile
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "RESEARCH/fixtures"
+DEST = ROOT / "RESULTS/fixtures"
 ROM = ROOT / "FPGA/generated"
 # Collected from: bundled Intel OMZ conversion and deployment.json.
 LAYERS = ((10, 3, 3, 14), (20, 10, 3, 14), (50, 20, 3, 15), (2, 50, 1, 15))
@@ -59,7 +59,24 @@ def hex_file(path, values, digits):
     path.write_bytes("".join(f"{v & ((1 << bits)-1):0{digits}x}\n" for v in values).encode("ascii"))
 
 
+def replay_bytes(images):
+    arrays = {"frame_id": np.arange(7, dtype="<u4")+0xFFFF1000,
+              "capture_ns": np.arange(7, dtype="<u8")*67_000_000+0x0102030405060708,
+              "pixels": images[np.array([[0,1],[2,3],[3,2],[1,0],[0,2],[1,3],[0,0]])],
+              "valid": np.array([[1,1],[1,1],[1,0],[0,1],[0,0],[1,1],[1,1]], dtype=bool)}
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_DEFLATED) as z:
+        for name, values in arrays.items():
+            data = io.BytesIO()
+            np.save(data, values, allow_pickle=False)
+            entry = zipfile.ZipInfo(name + ".npy", (1980, 1, 1, 0, 0, 0))
+            entry.create_system = 3
+            z.writestr(entry, data.getvalue(), compress_type=zipfile.ZIP_DEFLATED)
+    return archive.getvalue()
+
+
 def prepare(destination=DEST):
+    destination.mkdir(parents=True, exist_ok=True)
     y, x = np.indices((32, 32))
     r = np.random.default_rng(611)
     images = np.asarray([np.zeros((3,32,32)), np.full((3,32,32),255),
@@ -68,17 +85,7 @@ def prepare(destination=DEST):
     hex_file(destination/"inputs.hex", map(int, images.ravel()), 2)
     outputs = [v for image in images for layer in reference(image.ravel(), weights, biases) for v in layer]
     hex_file(destination/"expected.hex", outputs, 8)
-    arrays = {"frame_id": np.arange(7, dtype="<u4")+0xFFFF1000,
-              "capture_ns": np.arange(7, dtype="<u8")*67_000_000+0x0102030405060708,
-              "pixels": images[np.array([[0,1],[2,3],[3,2],[1,0],[0,2],[1,3],[0,0]])],
-              "valid": np.array([[1,1],[1,1],[1,0],[0,1],[0,0],[1,1],[1,1]], dtype=bool)}
-    with zipfile.ZipFile(destination/"replay.npz","w",compression=zipfile.ZIP_DEFLATED) as z:
-        for name, values in arrays.items():
-            data = io.BytesIO()
-            np.save(data, values, allow_pickle=False)
-            entry = zipfile.ZipInfo(name + ".npy", (1980, 1, 1, 0, 0, 0))
-            entry.create_system = 3
-            z.writestr(entry, data.getvalue(), compress_type=zipfile.ZIP_DEFLATED)
+    (destination/"replay.npz").write_bytes(replay_bytes(images))
     meta = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(destination.iterdir())
             if p.suffix in (".hex", ".npz")}
     (destination/"hashes.json").write_bytes((json.dumps(meta, indent=2)+"\n").encode("ascii"))

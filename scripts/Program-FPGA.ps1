@@ -2,7 +2,7 @@
 param([string]$BuildDirectory, [string]$Xsdb='C:\Xilinx\Vivado\2023.2\bin\xsdb.bat')
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..\tools\Windows.ps1')
-if (-not $BuildDirectory) { $BuildDirectory = Join-Path $ProjectRoot 'RESULTS\build-p4' }
+if (-not $BuildDirectory) { $BuildDirectory = Join-Path $ProjectRoot 'RESULTS\build-p8' }
 $commandArgs = @('program','--output',$BuildDirectory)
 if ($Xsdb) { $commandArgs += @('--xsdb',$Xsdb) }
 $evidence=Join-Path $ProjectRoot 'RESULTS/logs'

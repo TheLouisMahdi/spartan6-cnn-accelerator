@@ -1,0 +1,712 @@
+--------------------------------------------------------------------------------
+Release 14.7 Trace  (nt64)
+Copyright (c) 1995-2013 Xilinx, Inc.  All rights reserved.
+
+D:\xilinx\14.7\ISE_DS\ISE\bin\nt64\unwrapped\trce.exe -intstyle ise -v 3 -s 2
+-n 3 -fastpaths -xml stream_top.twx stream_top.ncd -o stream_top.twr
+stream_top.pcf -ucf board_pins.ucf
+
+Design file:              stream_top.ncd
+Physical constraint file: stream_top.pcf
+Device,package,speed:     xc6slx9,ftg256,C,-2 (PRODUCTION 1.23 2013-10-13)
+Report level:             verbose report
+
+Environment Variable      Effect 
+--------------------      ------ 
+NONE                      No environment variables were set
+--------------------------------------------------------------------------------
+
+INFO:Timing:3412 - To improve timing, see the Timing Closure User Guide (UG612).
+INFO:Timing:2752 - To get complete path coverage, use the unconstrained paths 
+   option. All paths that are not constrained will be reported in the 
+   unconstrained paths section(s) of the report.
+INFO:Timing:3339 - The clock-to-out numbers in this timing report are based on 
+   a 50 Ohm transmission line loading model.  For the details of this model, 
+   and for more information on accounting for different loading conditions, 
+   please see the device datasheet.
+
+================================================================================
+Timing constraint: TS_board_clock = PERIOD TIMEGRP "board_clock" 20 ns HIGH 
+50%;
+For more information, see Period Analysis in the Timing Closure User Guide (UG612).
+
+ 478212887 paths analyzed, 18377 endpoints analyzed, 0 failing endpoints
+ 0 timing errors detected. (0 setup errors, 0 hold errors, 0 component switching limit errors)
+ Minimum period is  19.421ns.
+--------------------------------------------------------------------------------
+
+Paths for end point cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_0 (SLICE_X14Y31.CIN), 14375490 paths
+--------------------------------------------------------------------------------
+Slack (setup path):     0.579ns (requirement - (data path - clock path skew + uncertainty))
+  Source:               cnn/bank_a/Mram_memory_00021 (RAM)
+  Destination:          cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_0 (FF)
+  Requirement:          20.000ns
+  Data Path Delay:      19.296ns (Levels of Logic = 7)
+  Clock Path Skew:      -0.090ns (0.691 - 0.781)
+  Source Clock:         clk_BUFGP rising at 0.000ns
+  Destination Clock:    clk_BUFGP rising at 20.000ns
+  Clock Uncertainty:    0.035ns
+
+  Clock Uncertainty:          0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter (TSJ):  0.070ns
+    Total Input Jitter (TIJ):   0.000ns
+    Discrete Jitter (DJ):       0.000ns
+    Phase Error (PE):           0.000ns
+
+  Maximum Data Path at Slow Process Corner: cnn/bank_a/Mram_memory_00021 to cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_0
+    Location             Delay type         Delay(ns)  Physical Resource
+                                                       Logical Resource(s)
+    -------------------------------------------------  -------------------
+    RAMB16_X1Y24.DOB12   Trcko_DOB             2.100   cnn/bank_a/Mram_memory_00021
+                                                       cnn/bank_a/Mram_memory_00021
+    SLICE_X18Y7.D6       net (fanout=5)        5.134   cnn/bank_a/bank[2].value<12>
+    SLICE_X18Y7.CMUX     Topdc                 0.402   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_cnn/n0622<0>_x_cnn/word_data<89>_mand
+                                                       cnn/Mmux_n062243_F
+                                                       cnn/Mmux_n062243
+    SLICE_X22Y37.A4      net (fanout=17)       4.155   cnn/n0622<12>
+    SLICE_X22Y37.DQ      Tad_logic             1.141   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd7_lut<23>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd7_cy<26>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274_rt
+    SLICE_X22Y31.A1      net (fanout=2)        1.620   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274
+    SLICE_X22Y31.DQ      Tad_logic             1.141   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd11_lut<27>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd11_cy<30>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304_rt
+    SLICE_X16Y31.C5      net (fanout=2)        1.169   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304
+    SLICE_X16Y31.COUT    Topcyc                0.328   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_lut<30>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+    SLICE_X16Y32.CIN     net (fanout=1)        0.135   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+    SLICE_X16Y32.AMUX    Tcina                 0.220   cnn/bank_a/read_page<1>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_xor<33>
+    SLICE_X14Y30.D2      net (fanout=1)        1.218   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_3210
+    SLICE_X14Y30.COUT    Topcyd                0.290   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_32
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_3210_rt
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd15_cy<32>
+    SLICE_X14Y31.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd15_cy<32>
+    SLICE_X14Y31.CLK     Tcinck                0.240   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_33
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd15_xor<33>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_0
+    -------------------------------------------------  ---------------------------
+    Total                                     19.296ns (5.862ns logic, 13.434ns route)
+                                                       (30.4% logic, 69.6% route)
+
+--------------------------------------------------------------------------------
+Slack (setup path):     0.703ns (requirement - (data path - clock path skew + uncertainty))
+  Source:               cnn/bank_a/Mram_memory_00021 (RAM)
+  Destination:          cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_0 (FF)
+  Requirement:          20.000ns
+  Data Path Delay:      19.172ns (Levels of Logic = 7)
+  Clock Path Skew:      -0.090ns (0.691 - 0.781)
+  Source Clock:         clk_BUFGP rising at 0.000ns
+  Destination Clock:    clk_BUFGP rising at 20.000ns
+  Clock Uncertainty:    0.035ns
+
+  Clock Uncertainty:          0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter (TSJ):  0.070ns
+    Total Input Jitter (TIJ):   0.000ns
+    Discrete Jitter (DJ):       0.000ns
+    Phase Error (PE):           0.000ns
+
+  Maximum Data Path at Slow Process Corner: cnn/bank_a/Mram_memory_00021 to cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_0
+    Location             Delay type         Delay(ns)  Physical Resource
+                                                       Logical Resource(s)
+    -------------------------------------------------  -------------------
+    RAMB16_X1Y24.DOB12   Trcko_DOB             2.100   cnn/bank_a/Mram_memory_00021
+                                                       cnn/bank_a/Mram_memory_00021
+    SLICE_X18Y7.D6       net (fanout=5)        5.134   cnn/bank_a/bank[2].value<12>
+    SLICE_X18Y7.CMUX     Topdc                 0.402   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_cnn/n0622<0>_x_cnn/word_data<89>_mand
+                                                       cnn/Mmux_n062243_F
+                                                       cnn/Mmux_n062243
+    SLICE_X22Y37.A4      net (fanout=17)       4.155   cnn/n0622<12>
+    SLICE_X22Y37.DQ      Tad_logic             1.141   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd7_lut<23>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd7_cy<26>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274_rt
+    SLICE_X22Y31.A1      net (fanout=2)        1.620   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274
+    SLICE_X22Y31.DQ      Tad_logic             1.141   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd11_lut<27>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd11_cy<30>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304_rt
+    SLICE_X16Y31.CX      net (fanout=2)        1.256   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304
+    SLICE_X16Y31.COUT    Tcxcy                 0.117   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+    SLICE_X16Y32.CIN     net (fanout=1)        0.135   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+    SLICE_X16Y32.AMUX    Tcina                 0.220   cnn/bank_a/read_page<1>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_xor<33>
+    SLICE_X14Y30.D2      net (fanout=1)        1.218   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_3210
+    SLICE_X14Y30.COUT    Topcyd                0.290   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_32
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_3210_rt
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd15_cy<32>
+    SLICE_X14Y31.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd15_cy<32>
+    SLICE_X14Y31.CLK     Tcinck                0.240   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_33
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd15_xor<33>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_0
+    -------------------------------------------------  ---------------------------
+    Total                                     19.172ns (5.651ns logic, 13.521ns route)
+                                                       (29.5% logic, 70.5% route)
+
+--------------------------------------------------------------------------------
+Slack (setup path):     0.717ns (requirement - (data path - clock path skew + uncertainty))
+  Source:               cnn/bank_a/Mram_memory_00011 (RAM)
+  Destination:          cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_0 (FF)
+  Requirement:          20.000ns
+  Data Path Delay:      19.222ns (Levels of Logic = 7)
+  Clock Path Skew:      -0.026ns (0.691 - 0.717)
+  Source Clock:         clk_BUFGP rising at 0.000ns
+  Destination Clock:    clk_BUFGP rising at 20.000ns
+  Clock Uncertainty:    0.035ns
+
+  Clock Uncertainty:          0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter (TSJ):  0.070ns
+    Total Input Jitter (TIJ):   0.000ns
+    Discrete Jitter (DJ):       0.000ns
+    Phase Error (PE):           0.000ns
+
+  Maximum Data Path at Slow Process Corner: cnn/bank_a/Mram_memory_00011 to cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_0
+    Location             Delay type         Delay(ns)  Physical Resource
+                                                       Logical Resource(s)
+    -------------------------------------------------  -------------------
+    RAMB16_X1Y22.DOB14   Trcko_DOB             2.100   cnn/bank_a/Mram_memory_00011
+                                                       cnn/bank_a/Mram_memory_00011
+    SLICE_X6Y16.D3       net (fanout=5)        4.561   cnn/bank_a/bank[1].value<14>
+    SLICE_X6Y16.CMUX     Topdc                 0.402   Eqn_156_mand1
+                                                       cnn/Mmux_n062263_F
+                                                       cnn/Mmux_n062263
+    SLICE_X22Y37.C1      net (fanout=17)       4.828   cnn/n0622<14>
+    SLICE_X22Y37.DQ      Tad_logic             0.967   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd7_lut<25>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd7_cy<26>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274_rt
+    SLICE_X22Y31.A1      net (fanout=2)        1.620   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274
+    SLICE_X22Y31.DQ      Tad_logic             1.141   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd11_lut<27>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd11_cy<30>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304_rt
+    SLICE_X16Y31.C5      net (fanout=2)        1.169   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304
+    SLICE_X16Y31.COUT    Topcyc                0.328   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_lut<30>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+    SLICE_X16Y32.CIN     net (fanout=1)        0.135   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+    SLICE_X16Y32.AMUX    Tcina                 0.220   cnn/bank_a/read_page<1>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_xor<33>
+    SLICE_X14Y30.D2      net (fanout=1)        1.218   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_3210
+    SLICE_X14Y30.COUT    Topcyd                0.290   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_32
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_3210_rt
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd15_cy<32>
+    SLICE_X14Y31.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd15_cy<32>
+    SLICE_X14Y31.CLK     Tcinck                0.240   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_33
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd15_xor<33>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_0
+    -------------------------------------------------  ---------------------------
+    Total                                     19.222ns (5.688ns logic, 13.534ns route)
+                                                       (29.6% logic, 70.4% route)
+
+--------------------------------------------------------------------------------
+
+Paths for end point cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_1 (SLICE_X14Y30.D2), 1203870 paths
+--------------------------------------------------------------------------------
+Slack (setup path):     0.636ns (requirement - (data path - clock path skew + uncertainty))
+  Source:               cnn/bank_a/Mram_memory_00021 (RAM)
+  Destination:          cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_1 (FF)
+  Requirement:          20.000ns
+  Data Path Delay:      19.239ns (Levels of Logic = 6)
+  Clock Path Skew:      -0.090ns (0.691 - 0.781)
+  Source Clock:         clk_BUFGP rising at 0.000ns
+  Destination Clock:    clk_BUFGP rising at 20.000ns
+  Clock Uncertainty:    0.035ns
+
+  Clock Uncertainty:          0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter (TSJ):  0.070ns
+    Total Input Jitter (TIJ):   0.000ns
+    Discrete Jitter (DJ):       0.000ns
+    Phase Error (PE):           0.000ns
+
+  Maximum Data Path at Slow Process Corner: cnn/bank_a/Mram_memory_00021 to cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_1
+    Location             Delay type         Delay(ns)  Physical Resource
+                                                       Logical Resource(s)
+    -------------------------------------------------  -------------------
+    RAMB16_X1Y24.DOB12   Trcko_DOB             2.100   cnn/bank_a/Mram_memory_00021
+                                                       cnn/bank_a/Mram_memory_00021
+    SLICE_X18Y7.D6       net (fanout=5)        5.134   cnn/bank_a/bank[2].value<12>
+    SLICE_X18Y7.CMUX     Topdc                 0.402   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_cnn/n0622<0>_x_cnn/word_data<89>_mand
+                                                       cnn/Mmux_n062243_F
+                                                       cnn/Mmux_n062243
+    SLICE_X22Y37.A4      net (fanout=17)       4.155   cnn/n0622<12>
+    SLICE_X22Y37.DQ      Tad_logic             1.141   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd7_lut<23>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd7_cy<26>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274_rt
+    SLICE_X22Y31.A1      net (fanout=2)        1.620   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274
+    SLICE_X22Y31.DQ      Tad_logic             1.141   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd11_lut<27>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd11_cy<30>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304_rt
+    SLICE_X16Y31.C5      net (fanout=2)        1.169   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304
+    SLICE_X16Y31.COUT    Topcyc                0.328   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_lut<30>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+    SLICE_X16Y32.CIN     net (fanout=1)        0.135   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+    SLICE_X16Y32.AMUX    Tcina                 0.220   cnn/bank_a/read_page<1>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_xor<33>
+    SLICE_X14Y30.D2      net (fanout=1)        1.218   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_3210
+    SLICE_X14Y30.CLK     Tas                   0.476   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_32
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_3210_rt
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd15_cy<32>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_1
+    -------------------------------------------------  ---------------------------
+    Total                                     19.239ns (5.808ns logic, 13.431ns route)
+                                                       (30.2% logic, 69.8% route)
+
+--------------------------------------------------------------------------------
+Slack (setup path):     0.760ns (requirement - (data path - clock path skew + uncertainty))
+  Source:               cnn/bank_a/Mram_memory_00021 (RAM)
+  Destination:          cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_1 (FF)
+  Requirement:          20.000ns
+  Data Path Delay:      19.115ns (Levels of Logic = 6)
+  Clock Path Skew:      -0.090ns (0.691 - 0.781)
+  Source Clock:         clk_BUFGP rising at 0.000ns
+  Destination Clock:    clk_BUFGP rising at 20.000ns
+  Clock Uncertainty:    0.035ns
+
+  Clock Uncertainty:          0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter (TSJ):  0.070ns
+    Total Input Jitter (TIJ):   0.000ns
+    Discrete Jitter (DJ):       0.000ns
+    Phase Error (PE):           0.000ns
+
+  Maximum Data Path at Slow Process Corner: cnn/bank_a/Mram_memory_00021 to cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_1
+    Location             Delay type         Delay(ns)  Physical Resource
+                                                       Logical Resource(s)
+    -------------------------------------------------  -------------------
+    RAMB16_X1Y24.DOB12   Trcko_DOB             2.100   cnn/bank_a/Mram_memory_00021
+                                                       cnn/bank_a/Mram_memory_00021
+    SLICE_X18Y7.D6       net (fanout=5)        5.134   cnn/bank_a/bank[2].value<12>
+    SLICE_X18Y7.CMUX     Topdc                 0.402   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_cnn/n0622<0>_x_cnn/word_data<89>_mand
+                                                       cnn/Mmux_n062243_F
+                                                       cnn/Mmux_n062243
+    SLICE_X22Y37.A4      net (fanout=17)       4.155   cnn/n0622<12>
+    SLICE_X22Y37.DQ      Tad_logic             1.141   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd7_lut<23>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd7_cy<26>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274_rt
+    SLICE_X22Y31.A1      net (fanout=2)        1.620   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274
+    SLICE_X22Y31.DQ      Tad_logic             1.141   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd11_lut<27>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd11_cy<30>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304_rt
+    SLICE_X16Y31.CX      net (fanout=2)        1.256   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304
+    SLICE_X16Y31.COUT    Tcxcy                 0.117   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+    SLICE_X16Y32.CIN     net (fanout=1)        0.135   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+    SLICE_X16Y32.AMUX    Tcina                 0.220   cnn/bank_a/read_page<1>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_xor<33>
+    SLICE_X14Y30.D2      net (fanout=1)        1.218   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_3210
+    SLICE_X14Y30.CLK     Tas                   0.476   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_32
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_3210_rt
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd15_cy<32>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_1
+    -------------------------------------------------  ---------------------------
+    Total                                     19.115ns (5.597ns logic, 13.518ns route)
+                                                       (29.3% logic, 70.7% route)
+
+--------------------------------------------------------------------------------
+Slack (setup path):     0.774ns (requirement - (data path - clock path skew + uncertainty))
+  Source:               cnn/bank_a/Mram_memory_00011 (RAM)
+  Destination:          cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_1 (FF)
+  Requirement:          20.000ns
+  Data Path Delay:      19.165ns (Levels of Logic = 6)
+  Clock Path Skew:      -0.026ns (0.691 - 0.717)
+  Source Clock:         clk_BUFGP rising at 0.000ns
+  Destination Clock:    clk_BUFGP rising at 20.000ns
+  Clock Uncertainty:    0.035ns
+
+  Clock Uncertainty:          0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter (TSJ):  0.070ns
+    Total Input Jitter (TIJ):   0.000ns
+    Discrete Jitter (DJ):       0.000ns
+    Phase Error (PE):           0.000ns
+
+  Maximum Data Path at Slow Process Corner: cnn/bank_a/Mram_memory_00011 to cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_1
+    Location             Delay type         Delay(ns)  Physical Resource
+                                                       Logical Resource(s)
+    -------------------------------------------------  -------------------
+    RAMB16_X1Y22.DOB14   Trcko_DOB             2.100   cnn/bank_a/Mram_memory_00011
+                                                       cnn/bank_a/Mram_memory_00011
+    SLICE_X6Y16.D3       net (fanout=5)        4.561   cnn/bank_a/bank[1].value<14>
+    SLICE_X6Y16.CMUX     Topdc                 0.402   Eqn_156_mand1
+                                                       cnn/Mmux_n062263_F
+                                                       cnn/Mmux_n062263
+    SLICE_X22Y37.C1      net (fanout=17)       4.828   cnn/n0622<14>
+    SLICE_X22Y37.DQ      Tad_logic             0.967   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd7_lut<25>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd7_cy<26>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274_rt
+    SLICE_X22Y31.A1      net (fanout=2)        1.620   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_274
+    SLICE_X22Y31.DQ      Tad_logic             1.141   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd11_lut<27>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd11_cy<30>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304_rt
+    SLICE_X16Y31.C5      net (fanout=2)        1.169   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_304
+    SLICE_X16Y31.COUT    Topcyc                0.328   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_lut<30>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+    SLICE_X16Y32.CIN     net (fanout=1)        0.135   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_cy<31>
+    SLICE_X16Y32.AMUX    Tcina                 0.220   cnn/bank_a/read_page<1>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd14_xor<33>
+    SLICE_X14Y30.D2      net (fanout=1)        1.218   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_3210
+    SLICE_X14Y30.CLK     Tas                   0.476   cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_32
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd_3210_rt
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_Madd15_cy<32>
+                                                       cnn/Maddsub_pe[5].lower[17]_pe[5].weight[15]_MuLt_293_OUT_1
+    -------------------------------------------------  ---------------------------
+    Total                                     19.165ns (5.634ns logic, 13.531ns route)
+                                                       (29.4% logic, 70.6% route)
+
+--------------------------------------------------------------------------------
+
+Paths for end point cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_0 (SLICE_X14Y51.CIN), 14375490 paths
+--------------------------------------------------------------------------------
+Slack (setup path):     0.687ns (requirement - (data path - clock path skew + uncertainty))
+  Source:               cnn/p8.r1/Mram_memory6 (RAM)
+  Destination:          cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_0 (FF)
+  Requirement:          20.000ns
+  Data Path Delay:      19.262ns (Levels of Logic = 10)
+  Clock Path Skew:      -0.016ns (0.296 - 0.312)
+  Source Clock:         clk_BUFGP rising at 0.000ns
+  Destination Clock:    clk_BUFGP rising at 20.000ns
+  Clock Uncertainty:    0.035ns
+
+  Clock Uncertainty:          0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter (TSJ):  0.070ns
+    Total Input Jitter (TIJ):   0.000ns
+    Discrete Jitter (DJ):       0.000ns
+    Phase Error (PE):           0.000ns
+
+  Maximum Data Path at Slow Process Corner: cnn/p8.r1/Mram_memory6 to cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_0
+    Location             Delay type         Delay(ns)  Physical Resource
+                                                       Logical Resource(s)
+    -------------------------------------------------  -------------------
+    RAMB16_X1Y30.DOA11   Trcko_DOA             2.100   cnn/p8.r1/Mram_memory6
+                                                       cnn/p8.r1/Mram_memory6
+    SLICE_X17Y49.C3      net (fanout=2)        2.415   cnn/word1<101>
+    SLICE_X17Y49.C       Tilo                  0.259   control/finished_at<3>
+                                                       cnn/word_data<101>1_1
+    SLICE_X18Y14.B2      net (fanout=14)       4.995   cnn/word_data<101>1
+    SLICE_X18Y14.CMUX    Topbc                 0.613   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd4_cy<6>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd4_lut<4>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd4_cy<6>
+    SLICE_X20Y12.B3      net (fanout=1)        1.254   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd_124
+    SLICE_X20Y12.CMUX    Topbc                 0.650   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd9_cy<7>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd9_lut<5>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd9_cy<7>
+    SLICE_X18Y49.A2      net (fanout=2)        4.430   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd_139
+    SLICE_X18Y49.COUT    Topcya                0.472   control/first_at<16>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_lut<10>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<13>
+    SLICE_X18Y50.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<13>
+    SLICE_X18Y50.COUT    Tbyp                  0.091   control/reply<3>_1
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<17>
+    SLICE_X18Y51.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<17>
+    SLICE_X18Y51.AMUX    Tcina                 0.210   control/reply<3>_4
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<21>
+    SLICE_X14Y48.A6      net (fanout=2)        0.864   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd_2117
+    SLICE_X14Y48.COUT    Topcya                0.472   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_24
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_lut<21>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<24>
+    SLICE_X14Y49.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<24>
+    SLICE_X14Y49.COUT    Tbyp                  0.091   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_28
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<28>
+    SLICE_X14Y50.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<28>
+    SLICE_X14Y50.COUT    Tbyp                  0.091   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_32
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<32>
+    SLICE_X14Y51.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<32>
+    SLICE_X14Y51.CLK     Tcinck                0.240   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_33
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_xor<33>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_0
+    -------------------------------------------------  ---------------------------
+    Total                                     19.262ns (5.289ns logic, 13.973ns route)
+                                                       (27.5% logic, 72.5% route)
+
+--------------------------------------------------------------------------------
+Slack (setup path):     0.687ns (requirement - (data path - clock path skew + uncertainty))
+  Source:               cnn/p8.r1/Mram_memory6 (RAM)
+  Destination:          cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_0 (FF)
+  Requirement:          20.000ns
+  Data Path Delay:      19.262ns (Levels of Logic = 10)
+  Clock Path Skew:      -0.016ns (0.296 - 0.312)
+  Source Clock:         clk_BUFGP rising at 0.000ns
+  Destination Clock:    clk_BUFGP rising at 20.000ns
+  Clock Uncertainty:    0.035ns
+
+  Clock Uncertainty:          0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter (TSJ):  0.070ns
+    Total Input Jitter (TIJ):   0.000ns
+    Discrete Jitter (DJ):       0.000ns
+    Phase Error (PE):           0.000ns
+
+  Maximum Data Path at Slow Process Corner: cnn/p8.r1/Mram_memory6 to cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_0
+    Location             Delay type         Delay(ns)  Physical Resource
+                                                       Logical Resource(s)
+    -------------------------------------------------  -------------------
+    RAMB16_X1Y30.DOA11   Trcko_DOA             2.100   cnn/p8.r1/Mram_memory6
+                                                       cnn/p8.r1/Mram_memory6
+    SLICE_X17Y49.C3      net (fanout=2)        2.415   cnn/word1<101>
+    SLICE_X17Y49.C       Tilo                  0.259   control/finished_at<3>
+                                                       cnn/word_data<101>1_1
+    SLICE_X18Y14.B2      net (fanout=14)       4.995   cnn/word_data<101>1
+    SLICE_X18Y14.CMUX    Topbc                 0.613   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd4_cy<6>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd4_lut<4>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd4_cy<6>
+    SLICE_X20Y12.B3      net (fanout=1)        1.254   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd_124
+    SLICE_X20Y12.CMUX    Topbc                 0.650   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd9_cy<7>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd9_lut<5>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd9_cy<7>
+    SLICE_X18Y49.A2      net (fanout=2)        4.430   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd_139
+    SLICE_X18Y49.COUT    Topcya                0.472   control/first_at<16>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_lut<10>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<13>
+    SLICE_X18Y50.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<13>
+    SLICE_X18Y50.COUT    Tbyp                  0.091   control/reply<3>_1
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<17>
+    SLICE_X18Y51.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<17>
+    SLICE_X18Y51.COUT    Tbyp                  0.091   control/reply<3>_4
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<21>
+    SLICE_X18Y52.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<21>
+    SLICE_X18Y52.AMUX    Tcina                 0.210   egress/saved_sequence<27>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<24>
+    SLICE_X14Y49.A6      net (fanout=2)        0.864   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd_2510
+    SLICE_X14Y49.COUT    Topcya                0.472   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_28
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_lut<25>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<28>
+    SLICE_X14Y50.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<28>
+    SLICE_X14Y50.COUT    Tbyp                  0.091   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_32
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<32>
+    SLICE_X14Y51.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<32>
+    SLICE_X14Y51.CLK     Tcinck                0.240   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_33
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_xor<33>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_0
+    -------------------------------------------------  ---------------------------
+    Total                                     19.262ns (5.289ns logic, 13.973ns route)
+                                                       (27.5% logic, 72.5% route)
+
+--------------------------------------------------------------------------------
+Slack (setup path):     0.687ns (requirement - (data path - clock path skew + uncertainty))
+  Source:               cnn/p8.r1/Mram_memory6 (RAM)
+  Destination:          cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_0 (FF)
+  Requirement:          20.000ns
+  Data Path Delay:      19.262ns (Levels of Logic = 10)
+  Clock Path Skew:      -0.016ns (0.296 - 0.312)
+  Source Clock:         clk_BUFGP rising at 0.000ns
+  Destination Clock:    clk_BUFGP rising at 20.000ns
+  Clock Uncertainty:    0.035ns
+
+  Clock Uncertainty:          0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter (TSJ):  0.070ns
+    Total Input Jitter (TIJ):   0.000ns
+    Discrete Jitter (DJ):       0.000ns
+    Phase Error (PE):           0.000ns
+
+  Maximum Data Path at Slow Process Corner: cnn/p8.r1/Mram_memory6 to cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_0
+    Location             Delay type         Delay(ns)  Physical Resource
+                                                       Logical Resource(s)
+    -------------------------------------------------  -------------------
+    RAMB16_X1Y30.DOA11   Trcko_DOA             2.100   cnn/p8.r1/Mram_memory6
+                                                       cnn/p8.r1/Mram_memory6
+    SLICE_X17Y49.C3      net (fanout=2)        2.415   cnn/word1<101>
+    SLICE_X17Y49.C       Tilo                  0.259   control/finished_at<3>
+                                                       cnn/word_data<101>1_1
+    SLICE_X18Y14.B2      net (fanout=14)       4.995   cnn/word_data<101>1
+    SLICE_X18Y14.CMUX    Topbc                 0.613   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd4_cy<6>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd4_lut<4>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd4_cy<6>
+    SLICE_X20Y12.B3      net (fanout=1)        1.254   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd_124
+    SLICE_X20Y12.CMUX    Topbc                 0.650   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd9_cy<7>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd9_lut<5>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd9_cy<7>
+    SLICE_X18Y49.A2      net (fanout=2)        4.430   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd_139
+    SLICE_X18Y49.COUT    Topcya                0.472   control/first_at<16>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_lut<10>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<13>
+    SLICE_X18Y50.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<13>
+    SLICE_X18Y50.AMUX    Tcina                 0.210   control/reply<3>_1
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd13_cy<17>
+    SLICE_X14Y47.A6      net (fanout=2)        0.864   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd_1713
+    SLICE_X14Y47.COUT    Topcya                0.472   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_20
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_lut<17>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<20>
+    SLICE_X14Y48.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<20>
+    SLICE_X14Y48.COUT    Tbyp                  0.091   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_24
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<24>
+    SLICE_X14Y49.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<24>
+    SLICE_X14Y49.COUT    Tbyp                  0.091   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_28
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<28>
+    SLICE_X14Y50.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<28>
+    SLICE_X14Y50.COUT    Tbyp                  0.091   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_32
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<32>
+    SLICE_X14Y51.CIN     net (fanout=1)        0.003   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_cy<32>
+    SLICE_X14Y51.CLK     Tcinck                0.240   cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_33
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_Madd15_xor<33>
+                                                       cnn/Maddsub_pe[6].lower[17]_pe[6].weight[15]_MuLt_335_OUT_0
+    -------------------------------------------------  ---------------------------
+    Total                                     19.262ns (5.289ns logic, 13.973ns route)
+                                                       (27.5% logic, 72.5% route)
+
+--------------------------------------------------------------------------------
+
+Hold Paths: TS_board_clock = PERIOD TIMEGRP "board_clock" 20 ns HIGH 50%;
+--------------------------------------------------------------------------------
+
+Paths for end point keys/synced_2 (SLICE_X3Y53.CX), 1 path
+--------------------------------------------------------------------------------
+Slack (hold path):      0.401ns (requirement - (clock path skew + uncertainty - data path))
+  Source:               keys/meta_2 (FF)
+  Destination:          keys/synced_2 (FF)
+  Requirement:          0.000ns
+  Data Path Delay:      0.403ns (Levels of Logic = 0)
+  Clock Path Skew:      0.002ns (0.037 - 0.035)
+  Source Clock:         clk_BUFGP rising at 20.000ns
+  Destination Clock:    clk_BUFGP rising at 20.000ns
+  Clock Uncertainty:    0.000ns
+
+  Minimum Data Path at Fast Process Corner: keys/meta_2 to keys/synced_2
+    Location             Delay type         Delay(ns)  Physical Resource
+                                                       Logical Resource(s)
+    -------------------------------------------------  -------------------
+    SLICE_X2Y53.CQ       Tcko                  0.200   keys/meta<3>
+                                                       keys/meta_2
+    SLICE_X3Y53.CX       net (fanout=1)        0.144   keys/meta<2>
+    SLICE_X3Y53.CLK      Tckdi       (-Th)    -0.059   keys/synced<3>
+                                                       keys/synced_2
+    -------------------------------------------------  ---------------------------
+    Total                                      0.403ns (0.259ns logic, 0.144ns route)
+                                                       (64.3% logic, 35.7% route)
+
+--------------------------------------------------------------------------------
+
+Paths for end point cnn/pe[4].maximum_8 (SLICE_X10Y6.A6), 1 path
+--------------------------------------------------------------------------------
+Slack (hold path):      0.425ns (requirement - (clock path skew + uncertainty - data path))
+  Source:               cnn/pe[4].maximum_8 (FF)
+  Destination:          cnn/pe[4].maximum_8 (FF)
+  Requirement:          0.000ns
+  Data Path Delay:      0.425ns (Levels of Logic = 1)
+  Clock Path Skew:      0.000ns
+  Source Clock:         clk_BUFGP rising at 20.000ns
+  Destination Clock:    clk_BUFGP rising at 20.000ns
+  Clock Uncertainty:    0.000ns
+
+  Minimum Data Path at Fast Process Corner: cnn/pe[4].maximum_8 to cnn/pe[4].maximum_8
+    Location             Delay type         Delay(ns)  Physical Resource
+                                                       Logical Resource(s)
+    -------------------------------------------------  -------------------
+    SLICE_X10Y6.AQ       Tcko                  0.200   cnn/pe[4].maximum<11>
+                                                       cnn/pe[4].maximum_8
+    SLICE_X10Y6.A6       net (fanout=3)        0.035   cnn/pe[4].maximum<8>
+    SLICE_X10Y6.CLK      Tah         (-Th)    -0.190   cnn/pe[4].maximum<11>
+                                                       cnn/Mmux_pe[4].pooled[26]_GND_7_o_mux_266_OUT261
+                                                       cnn/pe[4].maximum_8
+    -------------------------------------------------  ---------------------------
+    Total                                      0.425ns (0.390ns logic, 0.035ns route)
+                                                       (91.8% logic, 8.2% route)
+
+--------------------------------------------------------------------------------
+
+Paths for end point ingress/crc_14 (SLICE_X14Y63.D6), 1 path
+--------------------------------------------------------------------------------
+Slack (hold path):      0.426ns (requirement - (clock path skew + uncertainty - data path))
+  Source:               ingress/crc_14 (FF)
+  Destination:          ingress/crc_14 (FF)
+  Requirement:          0.000ns
+  Data Path Delay:      0.426ns (Levels of Logic = 1)
+  Clock Path Skew:      0.000ns
+  Source Clock:         clk_BUFGP rising at 20.000ns
+  Destination Clock:    clk_BUFGP rising at 20.000ns
+  Clock Uncertainty:    0.000ns
+
+  Minimum Data Path at Fast Process Corner: ingress/crc_14 to ingress/crc_14
+    Location             Delay type         Delay(ns)  Physical Resource
+                                                       Logical Resource(s)
+    -------------------------------------------------  -------------------
+    SLICE_X14Y63.DQ      Tcko                  0.200   ingress/crc<14>
+                                                       ingress/crc_14
+    SLICE_X14Y63.D6      net (fanout=4)        0.036   ingress/crc<14>
+    SLICE_X14Y63.CLK     Tah         (-Th)    -0.190   ingress/crc<14>
+                                                       ingress/Mmux__n039761
+                                                       ingress/crc_14
+    -------------------------------------------------  ---------------------------
+    Total                                      0.426ns (0.390ns logic, 0.036ns route)
+                                                       (91.5% logic, 8.5% route)
+
+--------------------------------------------------------------------------------
+
+Component Switching Limit Checks: TS_board_clock = PERIOD TIMEGRP "board_clock" 20 ns HIGH 50%;
+--------------------------------------------------------------------------------
+Slack: 16.430ns (period - min period limit)
+  Period: 20.000ns
+  Min period limit: 3.570ns (280.112MHz) (Trper_CLKA(Fmax))
+  Physical resource: cnn/bank_b/Mram_memory1/CLKA
+  Logical resource: cnn/bank_b/Mram_memory1/CLKA
+  Location pin: RAMB16_X1Y18.CLKA
+  Clock network: clk_BUFGP
+--------------------------------------------------------------------------------
+Slack: 16.430ns (period - min period limit)
+  Period: 20.000ns
+  Min period limit: 3.570ns (280.112MHz) (Trper_CLKB(Fmax))
+  Physical resource: cnn/bank_b/Mram_memory1/CLKB
+  Logical resource: cnn/bank_b/Mram_memory1/CLKB
+  Location pin: RAMB16_X1Y18.CLKB
+  Clock network: clk_BUFGP
+--------------------------------------------------------------------------------
+Slack: 16.430ns (period - min period limit)
+  Period: 20.000ns
+  Min period limit: 3.570ns (280.112MHz) (Trper_CLKA(Fmax))
+  Physical resource: cnn/bank_b/Mram_memory2/CLKA
+  Logical resource: cnn/bank_b/Mram_memory2/CLKA
+  Location pin: RAMB16_X0Y18.CLKA
+  Clock network: clk_BUFGP
+--------------------------------------------------------------------------------
+
+
+All constraints were met.
+
+
+Data Sheet report:
+-----------------
+All values displayed in nanoseconds (ns)
+
+Clock to Setup on destination clock clk
+---------------+---------+---------+---------+---------+
+               | Src:Rise| Src:Fall| Src:Rise| Src:Fall|
+Source Clock   |Dest:Rise|Dest:Rise|Dest:Fall|Dest:Fall|
+---------------+---------+---------+---------+---------+
+clk            |   19.421|         |         |         |
+---------------+---------+---------+---------+---------+
+
+
+Timing summary:
+---------------
+
+Timing errors: 0  Score: 0  (Setup/Max: 0, Hold: 0)
+
+Constraints cover 478212887 paths, 0 nets, and 27489 connections
+
+Design statistics:
+   Minimum period:  19.421ns{1}   (Maximum frequency:  51.491MHz)
+
+
+------------------------------------Footnotes-----------------------------------
+1)  The minimum period statistic assumes all single cycle delays.
+
+Analysis completed Mon Nov 23 14:00:30 2026 
+--------------------------------------------------------------------------------
+
+Trace Settings:
+-------------------------
+Trace Settings 
+
+Peak Memory Usage: 4695 MB
+
+
+

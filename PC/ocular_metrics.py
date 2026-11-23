@@ -1,6 +1,5 @@
 """Descriptive, validity-aware ocular metrics. Not a fatigue diagnosis.
 
-Extends the research package's standard-library fatigue_metrics reference.
 Intervals use the previous state only when both endpoints are available and
 the gap is <= max_gap_ms. The final sample has no invented duration.
 """
@@ -150,7 +149,7 @@ def summarize(samples, *, start_ms=None, end_ms=None, max_gap_ms=250,
 
 
 def indicator_policy():
-    return json.loads((Path(__file__).resolve().parents[1]/"RESEARCH/protocol.json").read_text())["indicator"]
+    return json.loads((Path(__file__).resolve().parents[1] / "assets/ocular_indicator.json").read_text())
 
 
 def ocular_indicator(coverage, observed_ms, closed_fraction, longest_ms, *, full_window=True, policy=None):

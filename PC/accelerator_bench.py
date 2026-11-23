@@ -1,11 +1,13 @@
 """Matching-input native CPU, exact fixed reference and AX309 comparison."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import csv
 import hashlib
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 import platform
 import statistics
 import time
@@ -13,11 +15,21 @@ import time
 import cv2
 import numpy as np
 
-from accelerator_demo import FIXTURE, read_rois
-from accelerator_link import BAUD, CLOCK_HZ, EYE_RX_BYTES, EYE_TX_BYTES, Eye, LegacyLink, LinkError, StreamLink
+from accelerator_demo import FIXTURE, eye_decision, infer_frames, infer_split_frame, read_rois
+from accelerator_link import BAUD, CLOCK_HZ, EYE_RX_BYTES, EYE_TX_BYTES, Eye, LinkError, StreamLink
 from accelerator_model import FixedReference, NativeCPU, verify_assets, GENERATED
 from ocular_metrics import percentile
 from pretrained_eye import ROOT
+
+
+# (compute, active) cycles per eye. Physical boards can still run the previous bitstream.
+CURRENT_COUNTERS = {4: (195397, 175940), 8: (122368, 108440)}
+PREVIOUS_COUNTERS = {4: (199041, 175940), 8: (124728, 108440)}
+
+
+def check_stream_counters(reply, lanes):
+    if (reply.compute_cycles, reply.active_cycles) not in (CURRENT_COUNTERS[lanes], PREVIOUS_COUNTERS[lanes]):
+        raise LinkError("Stream cycle counters disagree with the negotiated lane count")
 
 
 def write_csv(path, rows):
@@ -59,6 +71,96 @@ def scores_labeled(labels, predicted):
 
 def class_id(logits):
     return int(logits[1]>logits[0])
+
+
+class FixtureRTL:
+    """Replay scores emitted by Icarus only for the exact simulated crop bytes."""
+    def __init__(self, path, lanes, model_hash):
+        report = json.loads(path.read_text())
+        fixture = ROOT / "tests/fixtures"
+        artifacts = {"rtl_sha256": ROOT/"FPGA/rtl/stream_cnn.v", "inputs_sha256": fixture/"inputs.hex",
+                     "expected_sha256": fixture/"expected.hex"}
+        if (report.get("source") != "rtl_simulation" or report.get("model_sha256") != model_hash
+                or report.get("clock_hz") != CLOCK_HZ
+                or any(report.get(key) != hashlib.sha256(file.read_bytes()).hexdigest() for key, file in artifacts.items())):
+            raise ValueError("RTL replay model, source, clock or fixture hash mismatch")
+        lane = report.get("lanes", {}).get(str(lanes), {})
+        pixels = np.loadtxt(artifacts["inputs_sha256"], dtype=np.uint8, converters=lambda x: int(x, 16)).reshape(4, -1)
+        golden = np.loadtxt(artifacts["expected_sha256"], dtype=np.uint32, converters=lambda x: int(x, 16))
+        golden = golden.view(np.int32).reshape(4, -1)[:, -2:][:, ::-1]
+        counters = (lane.get("cycles_per_eye"), lane.get("active_cycles"))
+        if lane.get("scores") != golden.tolist() or counters != CURRENT_COUNTERS[lanes]:
+            raise ValueError(f"P{lanes} simulated logits or cycle count failed verification")
+        self.results = {image.tobytes(): SimpleNamespace(logits=tuple(scores), compute_cycles=lane["cycles_per_eye"])
+                        for image, scores in zip(pixels, lane["scores"])}
+
+    def infer(self, eyes):
+        eye, = eyes
+        pixels = eye.raw()
+        if eye.side != 1 or pixels not in self.results:
+            raise ValueError("No simulated right-eye reply for these pixels. Use the matching fixture.")
+        return [self.results[pixels]]
+
+
+def compare_pairs(args, frames, cpu, fixed, link, rows):
+    """Time from prepared crops to two decisions and their sum on the host."""
+    pairs = [f for f in frames if all(eye is not None for eye in f.eyes)]
+    if not pairs:
+        raise ValueError("Split benchmark needs at least one complete pair of eyes")
+    references = {f.id: tuple(fixed.logits(f.eyes[1][None])[0]) for f in pairs} if link else {}
+    score_errors = decision_errors = 0
+    simulated = isinstance(link, FixtureRTL)
+    split_backend = "cpu_rtl_replay" if simulated else "hybrid"
+    backends = ("cpu", split_backend) if link else ("cpu",)
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        for iteration in range(-args.warmup, args.iterations):
+            for index, frame in enumerate(pairs):
+                order = backends if (index + iteration) % 2 == 0 else reversed(backends)
+                decisions = {}
+                for backend in order:
+                    start = time.perf_counter_ns()
+                    if backend == "cpu":
+                        result = infer_frames([frame], cpu, None)
+                    else:
+                        result = infer_split_frame(frame, cpu, link, worker)
+                    states, closed_count = eye_decision(frame, result)
+                    elapsed = (time.perf_counter_ns() - start) / 1e6
+                    decisions[backend] = states
+                    row = dict(frame_id=frame.id, iteration=iteration, backend=backend,
+                               left=states[0], right=states[1], closed_eyes=closed_count)
+                    if backend != "cpu_rtl_replay":
+                        row["elapsed_ms"] = elapsed
+                    if backend != "cpu":
+                        reply = result.hardware[(frame.id, 1)]
+                        if isinstance(link, StreamLink):
+                            check_stream_counters(reply, link.lanes)
+                        exact = tuple(reply.logits) == references[frame.id]
+                        score_errors += int(not exact)
+                        row.update(right_fpga_exact=exact, right_kernel_cycles=reply.compute_cycles)
+                        if not simulated:
+                            row.update(right_kernel_ms=reply.compute_cycles * 1000 / CLOCK_HZ,
+                                       right_uart_request_ms=result.fpga_request_ms)
+                    if iteration >= 0:
+                        rows.append(row)
+                if link:
+                    decision_errors += int(decisions["cpu"] != decisions[split_backend])
+    cpu_time = describe([r["elapsed_ms"] for r in rows if r["backend"] == "cpu"])
+    hybrid_time = describe([r["elapsed_ms"] for r in rows if r["backend"] == "hybrid"])
+    valid = score_errors == decision_errors == 0
+    right_backend = "cpu" if not link else "rtl_simulation" if simulated else "physical_fpga"
+    timing_scope = "Prepared left/right crops through joined decisions and closed-eye count."
+    if simulated:
+        timing_scope += " CPU wall time and functional RTL replay."
+    elif link:
+        timing_scope += " Physical hybrid wall time includes host dispatch, UART, inference and synchronization."
+    return dict(paired_frames=len(pairs), incomplete_frames_skipped=len(frames)-len(pairs),
+                right_backend=right_backend,
+                status="PASS" if valid else "FAIL_PAIR_VERIFICATION",
+                timing_scope=timing_scope,
+                cpu_pair_ms=cpu_time, physical_hybrid_pair_ms=hybrid_time,
+                right_fpga_logit_mismatches=score_errors if link else None,
+                paired_state_mismatches=decision_errors if link else None,
+                measured_speedup=cpu_time["median"]/hybrid_time["median"] if hybrid_time and valid else None)
 
 
 def groups(frames, batch, eye_unit):
@@ -121,14 +223,13 @@ def compare(args, frames, cpu, fixed, link, rows, records, verdict):
                                              eyes=0,errors=len(eyes),error=str(err)))
                             raise
                         fpga_ms = (time.perf_counter_ns()-now)/1e6
-                        tx, rx = (EYE_TX_BYTES,EYE_RX_BYTES) if isinstance(link,StreamLink) else (3126,68)
                         compute = sum(x.compute_cycles for x in board) / (CLOCK_HZ/1000)
                         if iteration >= 0:
                             rows.append(dict(**key,backend="fpga",elapsed_ms=fpga_ms,eyes=len(board),errors=0,
                                              compute_ms=compute,
                                              service_ms=sum(x.service_cycles for x in board)/(CLOCK_HZ/1000) if window else None,
-                                             tx_wire_min_ms=tx*len(board)*10000/BAUD,
-                                             rx_wire_min_ms=rx*len(board)*10000/BAUD,
+                                             tx_wire_min_ms=EYE_TX_BYTES*len(board)*10000/BAUD,
+                                             rx_wire_min_ms=EYE_RX_BYTES*len(board)*10000/BAUD,
                                              tx_write_call_ms=sum(x.write_ms for x in board) if window is not None else None,
                                              rx_read_call_ms=sum(x.read_wait_ms for x in board) if window is not None else None))
                     for i,eye in enumerate(eyes):
@@ -153,9 +254,8 @@ def compare(args, frames, cpu, fixed, link, rows, records, verdict):
                             item = board[i]
                             matching = tuple(target)==item.logits
                             if isinstance(link,StreamLink):
-                                counts = {4:(199041,175940),8:(124728,108440)}
-                                if (item.compute_cycles,item.active_cycles)!=counts[link.lanes]:
-                                    raise LinkError("Stream cycle counters disagree with the selected RTL schedule")
+                                # Existing boards may still run the firmware with a separate bias cycle.
+                                check_stream_counters(item, link.lanes)
                             initial_board.setdefault(eye_key,class_id(item.logits))
                             verdict["exact_hardware_mismatches"] += not matching
                             record.update(hw_open=item.logits[0],hw_closed=item.logits[1],sample_id=item.sequence,
@@ -207,7 +307,10 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--rois", type=Path, default=FIXTURE)
     parser.add_argument("--port")
-    parser.add_argument("--board", choices=("stream","legacy-p1","legacy-p2"), default="stream")
+    parser.add_argument("--split-eyes", action="store_true",
+                        help="Time two eyes on the host CPU, and if --port is set, CPU-left plus FPGA-right.")
+    parser.add_argument("--rtl-kernel", type=Path, help="Join native left-eye output to verified right-eye scores from kernel.json")
+    parser.add_argument("--board", choices=("stream",), default="stream")
     parser.add_argument("--expect-lanes", choices=(4,8), type=int)
     parser.add_argument("--batch-frames", type=int, nargs="+", choices=(1,2,3,4), default=[1,2,4])
     parser.add_argument("--windows", type=int, nargs="+", choices=(1,2), default=[1,2])
@@ -221,10 +324,16 @@ def main():
     args = parser.parse_args()
     if args.iterations<1 or args.warmup<0 or not 0<=args.atol<float("inf") or not 0<=args.rtol<float("inf"):
         parser.error("Iterations must be positive. Warmup and tolerances must be finite and nonnegative.")
-    if (args.acceptance or args.expect_lanes or args.board!="stream") and not args.port:
+    if (args.acceptance or (args.expect_lanes and not args.rtl_kernel)) and not args.port:
         parser.error("Select a physical board with --port")
+    if args.rtl_kernel and (not args.split_eyes or args.port):
+        parser.error("--rtl-kernel requires --split-eyes without a physical --port")
+    if args.split_eyes and args.labeled:
+        parser.error("Use the full benchmark without --split-eyes to evaluate labeled accuracy")
+    if args.split_eyes and args.threads is None:
+        args.threads = 1
     args.output.mkdir(parents=True,exist_ok=False)
-    batches, eyes, verdict = [], [], {}
+    batches, eyes, pairs, verdict = [], [], [], {}
     from datetime import datetime, timezone
     from source_provenance import git_provenance
     source_git = git_provenance(ROOT)
@@ -260,19 +369,30 @@ def main():
         with ExitStack() as stack:
             link = None
             if args.port:
-                link = StreamLink(args.port) if args.board=="stream" else LegacyLink(args.port,int(args.board[-1]))
+                link = StreamLink(args.port)
                 stack.callback(link.close)
                 if args.expect_lanes is not None and link.lanes!=args.expect_lanes:
                     raise LinkError(f"Expected P{args.expect_lanes}, got P{link.lanes}")
                 meta["hardware"] = dict(board="ALINX AX309 XC6SLX9-2FTG256",firmware=args.board,lanes=link.lanes,port=args.port)
-            compare(args,frames,cpu,fixed,link,batches,eyes,verdict)
-        meta["status"] = "PASS" if not verdict["exact_hardware_mismatches"] else "FAIL_EXACT_LOGITS"
+            if args.rtl_kernel:
+                lanes = args.expect_lanes or 8
+                link = FixtureRTL(args.rtl_kernel, lanes, meta["model_sha256"])
+                meta["simulation"] = dict(lanes=lanes, kernel=str(args.rtl_kernel),
+                                          kernel_sha256=hashlib.sha256(args.rtl_kernel.read_bytes()).hexdigest())
+            if args.split_eyes:
+                verdict = compare_pairs(args, frames, cpu, fixed, link, pairs)
+                meta["status"] = verdict["status"]
+                print(json.dumps(verdict, indent=2))
+            else:
+                compare(args,frames,cpu,fixed,link,batches,eyes,verdict)
+                meta["status"] = "PASS" if not verdict["exact_hardware_mismatches"] else "FAIL_EXACT_LOGITS"
     except (OSError, RuntimeError, ValueError, cv2.error, TimeoutError) as exc:
         meta["error"] = str(exc)
     finally:
         meta['measured_finish_utc'] = datetime.now(timezone.utc).isoformat()
         write_csv(args.output/"batches.csv",batches)
         write_csv(args.output/"eyes.csv",eyes)
+        write_csv(args.output/"pairs.csv", pairs)
         summary = summarize_batches(batches)
         write_csv(args.output/"summary.csv",summary)
         (args.output/"report.json").write_text(json.dumps(dict(**meta,checks=verdict,summary=summary),indent=2,allow_nan=False)+"\n",

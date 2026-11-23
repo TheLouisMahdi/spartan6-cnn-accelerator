@@ -1,0 +1,597 @@
+{
+  "version": 1,
+  "observed_utc": "2026-11-23T18:08:23.240242+00:00",
+  "clock_hz": 50000000,
+  "baud": null,
+  "jtag_clock_hz": 12000000,
+  "lanes": 8,
+  "transport": "jtag",
+  "model_sha256": "4daa100034482525a26c9afb9297c16580a531189e66e3d2b2ac7d32becfd593",
+  "crop_count": 4,
+  "repeats_per_crop": 5,
+  "cpu": {
+    "cpu": "MicroBlaze",
+    "frequency_hz": 50000000,
+    "compiler": "mb-gcc.exe (GCC) 4.6.4 20120924 (Xilinx 14.1 Build EDK_P.13 28 Sep 2013)",
+    "flags": [
+      "-std=c99",
+      "-g",
+      "-O3",
+      "-mcpu=v8.50.c",
+      "-mno-xl-soft-mul",
+      "-mxl-multiply-high",
+      "-mxl-barrel-shift"
+    ],
+    "model_sha256": "4daa100034482525a26c9afb9297c16580a531189e66e3d2b2ac7d32becfd593",
+    "inputs_sha256": "4999f39e5e0fa3faeb74820ab4e7daefed75089d03229b3932da549335fba505",
+    "source_sha256": "0c3cb09a9942956130971fa1e9e9c064389d3792c80defa820b54c0e2bb0cf94",
+    "elf_sha256": "c53e4ed1f37e8be3084fb4dfe209b7dcffe59de3a82ce05ca01cc1a962b4716b",
+    "instruction_floor_per_eye": [
+      14099999,
+      14139999,
+      14119999,
+      14119999
+    ],
+    "scores": [
+      [
+        -162944,
+        -779701
+      ],
+      [
+        508427,
+        -733676
+      ],
+      [
+        -93746,
+        -45623
+      ],
+      [
+        34055,
+        77191
+      ]
+    ],
+    "iss": "Xilinx XMD 14.7, mb sim",
+    "iss_script_sha256": "40e0dfef6e11af94ad32b36c7b4f0e62059c2a4b8f2d9d325f72190f09eab929",
+    "end_address": 77704,
+    "timing_scope": "Normalization through both output scores. Conservative executed-instruction floor, converted with one instruction per clock. Cache, pipeline and external-memory stalls omitted."
+  },
+  "measurements": [
+    [
+      {
+        "logits": [
+          -162944,
+          -779701
+        ],
+        "cycles": 122368,
+        "sequence": 3876159254,
+        "jtag_ms": 16.2648,
+        "upload_scan_ms": 5.408,
+        "result_wait_ms": 5.358
+      },
+      {
+        "logits": [
+          -162944,
+          -779701
+        ],
+        "cycles": 122368,
+        "sequence": 3876159258,
+        "jtag_ms": 10.8391,
+        "upload_scan_ms": 5.285,
+        "result_wait_ms": 5.231999999999999
+      },
+      {
+        "logits": [
+          -162944,
+          -779701
+        ],
+        "cycles": 122368,
+        "sequence": 3876159262,
+        "jtag_ms": 16.1405,
+        "upload_scan_ms": 5.121,
+        "result_wait_ms": 10.799
+      },
+      {
+        "logits": [
+          -162944,
+          -779701
+        ],
+        "cycles": 122368,
+        "sequence": 3876159266,
+        "jtag_ms": 17.465,
+        "upload_scan_ms": 4.787,
+        "result_wait_ms": 12.453
+      },
+      {
+        "logits": [
+          -162944,
+          -779701
+        ],
+        "cycles": 122368,
+        "sequence": 3876159270,
+        "jtag_ms": 16.9132,
+        "upload_scan_ms": 5.685,
+        "result_wait_ms": 10.842000000000002
+      }
+    ],
+    [
+      {
+        "logits": [
+          508427,
+          -733676
+        ],
+        "cycles": 122368,
+        "sequence": 3876159255,
+        "jtag_ms": 16.7951,
+        "upload_scan_ms": 5.394,
+        "result_wait_ms": 11.148000000000001
+      },
+      {
+        "logits": [
+          508427,
+          -733676
+        ],
+        "cycles": 122368,
+        "sequence": 3876159259,
+        "jtag_ms": 14.4453,
+        "upload_scan_ms": 5.125,
+        "result_wait_ms": 9.028
+      },
+      {
+        "logits": [
+          508427,
+          -733676
+        ],
+        "cycles": 122368,
+        "sequence": 3876159263,
+        "jtag_ms": 16.0184,
+        "upload_scan_ms": 5.155,
+        "result_wait_ms": 10.617
+      },
+      {
+        "logits": [
+          508427,
+          -733676
+        ],
+        "cycles": 122368,
+        "sequence": 3876159267,
+        "jtag_ms": 16.714,
+        "upload_scan_ms": 5.173,
+        "result_wait_ms": 11.302000000000001
+      },
+      {
+        "logits": [
+          508427,
+          -733676
+        ],
+        "cycles": 122368,
+        "sequence": 3876159271,
+        "jtag_ms": 16.3577,
+        "upload_scan_ms": 5.546,
+        "result_wait_ms": 10.542000000000002
+      }
+    ],
+    [
+      {
+        "logits": [
+          -93746,
+          -45623
+        ],
+        "cycles": 122368,
+        "sequence": 3876159256,
+        "jtag_ms": 16.3603,
+        "upload_scan_ms": 5.195,
+        "result_wait_ms": 10.908999999999999
+      },
+      {
+        "logits": [
+          -93746,
+          -45623
+        ],
+        "cycles": 122368,
+        "sequence": 3876159260,
+        "jtag_ms": 15.9289,
+        "upload_scan_ms": 5.034,
+        "result_wait_ms": 10.684000000000001
+      },
+      {
+        "logits": [
+          -93746,
+          -45623
+        ],
+        "cycles": 122368,
+        "sequence": 3876159264,
+        "jtag_ms": 17.5777,
+        "upload_scan_ms": 5.455,
+        "result_wait_ms": 11.758999999999999
+      },
+      {
+        "logits": [
+          -93746,
+          -45623
+        ],
+        "cycles": 122368,
+        "sequence": 3876159268,
+        "jtag_ms": 10.4358,
+        "upload_scan_ms": 5.182,
+        "result_wait_ms": 4.996
+      },
+      {
+        "logits": [
+          -93746,
+          -45623
+        ],
+        "cycles": 122368,
+        "sequence": 3876159272,
+        "jtag_ms": 23.7762,
+        "upload_scan_ms": 5.379,
+        "result_wait_ms": 18.163000000000004
+      }
+    ],
+    [
+      {
+        "logits": [
+          34055,
+          77191
+        ],
+        "cycles": 122368,
+        "sequence": 3876159257,
+        "jtag_ms": 16.6959,
+        "upload_scan_ms": 5.073,
+        "result_wait_ms": 11.379999999999999
+      },
+      {
+        "logits": [
+          34055,
+          77191
+        ],
+        "cycles": 122368,
+        "sequence": 3876159261,
+        "jtag_ms": 16.2425,
+        "upload_scan_ms": 5.211,
+        "result_wait_ms": 10.779
+      },
+      {
+        "logits": [
+          34055,
+          77191
+        ],
+        "cycles": 122368,
+        "sequence": 3876159265,
+        "jtag_ms": 16.3949,
+        "upload_scan_ms": 5.25,
+        "result_wait_ms": 10.858
+      },
+      {
+        "logits": [
+          34055,
+          77191
+        ],
+        "cycles": 122368,
+        "sequence": 3876159269,
+        "jtag_ms": 14.3346,
+        "upload_scan_ms": 5.055,
+        "result_wait_ms": 9.006
+      },
+      {
+        "logits": [
+          34055,
+          77191
+        ],
+        "cycles": 122368,
+        "sequence": 3876159273,
+        "jtag_ms": 18.7078,
+        "upload_scan_ms": 4.775,
+        "result_wait_ms": 13.713
+      }
+    ]
+  ],
+  "pairs": [
+    {
+      "crops": [
+        0,
+        1
+      ],
+      "measurements": [
+        {
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              508427,
+              -733676
+            ]
+          ],
+          "jtag_ms": 32.1872
+        },
+        {
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              508427,
+              -733676
+            ]
+          ],
+          "jtag_ms": 33.6507
+        },
+        {
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              508427,
+              -733676
+            ]
+          ],
+          "jtag_ms": 32.5584
+        },
+        {
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              508427,
+              -733676
+            ]
+          ],
+          "jtag_ms": 33.2001
+        },
+        {
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              508427,
+              -733676
+            ]
+          ],
+          "jtag_ms": 34.1769
+        }
+      ]
+    },
+    {
+      "crops": [
+        2,
+        3
+      ],
+      "measurements": [
+        {
+          "scores": [
+            [
+              -93746,
+              -45623
+            ],
+            [
+              34055,
+              77191
+            ]
+          ],
+          "jtag_ms": 33.6248
+        },
+        {
+          "scores": [
+            [
+              -93746,
+              -45623
+            ],
+            [
+              34055,
+              77191
+            ]
+          ],
+          "jtag_ms": 24.8613
+        },
+        {
+          "scores": [
+            [
+              -93746,
+              -45623
+            ],
+            [
+              34055,
+              77191
+            ]
+          ],
+          "jtag_ms": 33.8719
+        },
+        {
+          "scores": [
+            [
+              -93746,
+              -45623
+            ],
+            [
+              34055,
+              77191
+            ]
+          ],
+          "jtag_ms": 32.9893
+        },
+        {
+          "scores": [
+            [
+              -93746,
+              -45623
+            ],
+            [
+              34055,
+              77191
+            ]
+          ],
+          "jtag_ms": 31.9322
+        }
+      ]
+    },
+    {
+      "crops": [
+        1,
+        3
+      ],
+      "measurements": [
+        {
+          "scores": [
+            [
+              508427,
+              -733676
+            ],
+            [
+              34055,
+              77191
+            ]
+          ],
+          "jtag_ms": 24.6289
+        },
+        {
+          "scores": [
+            [
+              508427,
+              -733676
+            ],
+            [
+              34055,
+              77191
+            ]
+          ],
+          "jtag_ms": 33.4298
+        },
+        {
+          "scores": [
+            [
+              508427,
+              -733676
+            ],
+            [
+              34055,
+              77191
+            ]
+          ],
+          "jtag_ms": 32.7926
+        },
+        {
+          "scores": [
+            [
+              508427,
+              -733676
+            ],
+            [
+              34055,
+              77191
+            ]
+          ],
+          "jtag_ms": 40.271
+        },
+        {
+          "scores": [
+            [
+              508427,
+              -733676
+            ],
+            [
+              34055,
+              77191
+            ]
+          ],
+          "jtag_ms": 34.1993
+        }
+      ]
+    },
+    {
+      "crops": [
+        0,
+        0
+      ],
+      "measurements": [
+        {
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              -162944,
+              -779701
+            ]
+          ],
+          "jtag_ms": 32.8733
+        },
+        {
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              -162944,
+              -779701
+            ]
+          ],
+          "jtag_ms": 33.56
+        },
+        {
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              -162944,
+              -779701
+            ]
+          ],
+          "jtag_ms": 42.6043
+        },
+        {
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              -162944,
+              -779701
+            ]
+          ],
+          "jtag_ms": 34.0546
+        },
+        {
+          "scores": [
+            [
+              -162944,
+              -779701
+            ],
+            [
+              -162944,
+              -779701
+            ]
+          ],
+          "jtag_ms": 32.948
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "cpu_floor_min_ms": 281.99998,
+    "board_jtag_min_ms": 10.4358,
+    "board_jtag_median_ms": 16.359,
+    "board_jtag_max_ms": 23.7762,
+    "min_cpu_floor_over_max_board_jtag": 11.860599254716902,
+    "exact_score_matches": 20,
+    "paired_cpu_floor_total_ms": 2258.79984,
+    "paired_board_jtag_worst_total_ms": 150.9241,
+    "paired_speedup_floor": 14.966462215113424,
+    "exact_pair_matches": 20
+  },
+  "scope": "Physical AX309 JTAG request through host reply receipt. MicroBlaze XMD instruction floor at 50 MHz.",
+  "jtag_request_bytes": 3084,
+  "jtag_reply_bytes": 35
+}
