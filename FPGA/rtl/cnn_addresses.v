@@ -1,4 +1,3 @@
-// Explicit constant shift/add addressing; reserve DSP arithmetic for the MAC.
 (* use_dsp48="no" *) module cnn_addresses(input wire [1:0] layer,
     input wire [3:0] out_channel,input wire [3:0] out_x,input wire [2:0] out_y,
     input wire [2:0] in_channel,input wire [1:0] kernel_x,input wire [1:0] kernel_y,

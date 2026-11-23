@@ -1,5 +1,3 @@
-// Two output channels share one activation read and use replicated weight RAM.
-// Same tensor order, Q24 arithmetic and debug map as eye_cnn (the P1 core).
 module eye_cnn_parallel(input wire clk, input wire reset, input wire start,
     input wire model_we, input wire [10:0] model_address, input wire [7:0] model_data,
     input wire input_we, input wire [8:0] input_address, input wire [7:0] input_data,
@@ -37,8 +35,8 @@ module eye_cnn_parallel(input wire clk, input wire reset, input wire start,
     wire dot_last=layer==0 ? (kernel_x==2 && kernel_y==2) :
         layer==1 ? (kernel_x==2 && kernel_y==2 && in_channel==3) :
         layer==2 ? feature==95 : feature==7;
-    // One address generator supplies the broadcast activation and first weight.
-    // The second channel's weights are a fixed layer-dependent distance away.
+
+
     wire [3:0] channel0={out_channel[3:1],1'b0},channel1={out_channel[3:1],1'b1};
     wire [10:0] coefficient0;
     wire [8:0] activation0;

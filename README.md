@@ -1,13 +1,18 @@
-# Spartan-6 CNN accelerator
+# Spartan-6 eye-state accelerator
 
-This project compares the same pretrained Intel Open Model Zoo `open-closed-eye-0001` CNN on a Windows CPU and an ALINX AX309 FPGA. Both receive the same 3×32×32 BGR eye tensors. The native CPU path uses batched OpenCV DNN. The FPGA runs the whole fixed-point CNN in Verilog, including convolution, ReLU, max pooling, the final 1×1 classifier and spatial global max.
+An undergraduate project that classifies each eye as open or closed on an ALINX AX309 board with a Xilinx Spartan-6 LX9 FPGA. The host locates the eyes, draws their bounding boxes and tracks changes across frames to count blinks. A four-layer convolutional network classifies each 32 × 32 BGR eye crop.
 
-- Start with [DELIVERY.md](DELIVERY.md) for the verified Windows product and `Deliver-Windows.ps1`. [START_HERE_WINDOWS.md](START_HERE_WINDOWS.md) documents the individual commands.
-- Build P4 for the new four-lane stream. P8 is an experimental eight-lane build. P1/P2 are the original comparison builds.
-- [ARCHITECTURE.md](ARCHITECTURE.md), [NUMERIC_CONTRACT.md](NUMERIC_CONTRACT.md), [PROTOCOL.md](PROTOCOL.md) and [PERFORMANCE_MODEL.md](PERFORMANCE_MODEL.md) describe the implementation and analytical limits.
-- [VALIDATION_STATUS.md](VALIDATION_STATUS.md) and [REQUIREMENTS_TRACE.csv](REQUIREMENTS_TRACE.csv) map implementation to permanent evidence.
-- The original commands are in [RUN.md](RUN.md). The baseline results are in [RESULTS/PROJECT_RESULTS.md](RESULTS/PROJECT_RESULTS.md) and [RESULTS/results.json](RESULTS/results.json).
+The Verilog implementation runs at 50 MHz. Its four-lane (P4) and eight-lane (P8) configurations compute several convolution products each clock and reuse intermediate values in on-chip memory. The host also supports a split workload in which one CPU core processes one eye while the FPGA processes the other.
 
-**HISTORICAL** on the original build, the FPGA CNN took about 7.35 ms per eye, and one separate live run measured 128.4 ms per pair including transport. The tested laptop ran the CNN faster. The supplied reports record 76.2% CEW eye-state accuracy, 75.8% macro-F1 and exact fixed-point agreement on 4,846 eyes. These figures describe the earlier work.
+## Results
 
-**Current Windows delivery:** P4 was built with ISE 14.7, met routed timing, and was programmed on the physical XC6SLX9 through a verified Xilinx cable. The CPU and physical UART paths were exercised on this machine. See [DELIVERY.md](DELIVERY.md), [validation status](VALIDATION_STATUS.md) and [measured results](RESULTS/delivery/measurement.json). The synthetic fixture is unlabeled; no new accuracy result is claimed. The ocular display is an educational demonstration using eye-state and capture timestamps.
+| Execution mode | CNN time per pair of eyes | Evidence |
+| --- | ---: | --- |
+| Cortex-A9, one 800 MHz core with NEON | 3.657 ms | Instruction-based estimate |
+| Spartan-6 P4, both eyes in sequence | 7.962 ms | Board cycle counters |
+| Spartan-6 P8, both eyes in sequence | 4.989 ms | RTL simulation |
+| Cortex-A9 and P8, one eye each | 2.495 ms | Estimate with full overlap |
+
+The split workload projects a **1.47× kernel speedup** over the Cortex-A9 alone. On the physical P4 board, the median host request for two eyes took **72.318 ms** including UART communication. End-to-end speedup on a physical Cortex-A9 paired with P8 remains unmeasured.
+
+The personalized model classified **64 of 64 held-out eye crops** correctly in one recording session. The repository contains the public baseline ROM and the code for personalization. The accuracy result belongs to the locally trained model. [Validation report](RESULTS/validation.md)

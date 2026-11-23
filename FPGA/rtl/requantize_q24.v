@@ -1,5 +1,3 @@
-// Exact unsigned shift/add multiplication avoids a large parallel multiplier.
-// ReLU, half-up Q24 rounding, saturation to the activation magnitude 0..255.
 module requantize_q24(input wire clk, input wire reset, input wire start,
     input wire signed [31:0] accumulator, input wire [31:0] multiplier,
     output reg busy = 0, output reg done = 0, output reg [7:0] magnitude = 0);

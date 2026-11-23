@@ -1,6 +1,8 @@
 `timescale 1ns/1ps
 module tb_stream_cnn;
     parameter integer LANES=4;
+    parameter integer BIAS_INCLUDES_ROUNDING=0;
+    parameter integer ACT_BITS=32, ACC_BITS=48, RESULT_BITS=32;
     localparam integer ACTIVE=LANES==4 ? 175940 : 108440;
     localparam integer SERVICE=LANES==4 ? 199041 : 124728;
     reg clk=0, reset=1, start=0, input_we=0;
@@ -10,7 +12,7 @@ module tb_stream_cnn;
     wire busy, done;
     wire signed [31:0] native0,native1;
     wire [31:0] cycles, active;
-    stream_cnn #(LANES) dut(clk,reset,start,input_we,address,input_data,busy,done,native0,native1,cycles,active);
+    stream_cnn #(LANES,BIAS_INCLUDES_ROUNDING,ACT_BITS,ACC_BITS,RESULT_BITS) dut(clk,reset,start,input_we,address,input_data,busy,done,native0,native1,cycles,active);
     reg [7:0] inputs[0:4*3072-1];
     reg [31:0] expected[0:4*3772-1];
     integer n=0,i,t,layer_offset,checked=0,macs=0,j;
@@ -63,7 +65,7 @@ module tb_stream_cnn;
         end
         for(n=0;n<4;n=n+1) begin
             load(n); checked=0; macs=0; checking=1; launch;
-            // Illegal start and input write during work must not affect this inference.
+
             repeat(37) @(negedge clk);
             input_we=1; start=1; address=3000; input_data=254; @(negedge clk);
             input_we=0; start=0;

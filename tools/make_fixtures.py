@@ -54,33 +54,34 @@ def reference(image, weights, biases):
         yield full
 
 
-def hex_file(name, values, digits):
+def hex_file(path, values, digits):
     bits = digits*4
-    (DEST/name).write_bytes("".join(f"{v & ((1 << bits)-1):0{digits}x}\n" for v in values).encode("ascii"))
+    path.write_bytes("".join(f"{v & ((1 << bits)-1):0{digits}x}\n" for v in values).encode("ascii"))
 
 
-def prepare():
+def prepare(destination=DEST):
     y, x = np.indices((32, 32))
     r = np.random.default_rng(611)
     images = np.asarray([np.zeros((3,32,32)), np.full((3,32,32),255),
                          [x*8, y*8, ((x+y)%2)*255], r.integers(0,256,(3,32,32))], dtype=np.uint8)
     weights, biases = words(ROM/"omz_weights.hex",16), words(ROM/"omz_biases.hex",48)
-    hex_file("inputs.hex", map(int, images.ravel()), 2)
+    hex_file(destination/"inputs.hex", map(int, images.ravel()), 2)
     outputs = [v for image in images for layer in reference(image.ravel(), weights, biases) for v in layer]
-    hex_file("expected.hex", outputs, 8)
+    hex_file(destination/"expected.hex", outputs, 8)
     arrays = {"frame_id": np.arange(7, dtype="<u4")+0xFFFF1000,
               "capture_ns": np.arange(7, dtype="<u8")*67_000_000+0x0102030405060708,
               "pixels": images[np.array([[0,1],[2,3],[3,2],[1,0],[0,2],[1,3],[0,0]])],
               "valid": np.array([[1,1],[1,1],[1,0],[0,1],[0,0],[1,1],[1,1]], dtype=bool)}
-    with zipfile.ZipFile(DEST/"replay.npz","w",compression=zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(destination/"replay.npz","w",compression=zipfile.ZIP_DEFLATED) as z:
         for name, values in arrays.items():
             data = io.BytesIO()
             np.save(data, values, allow_pickle=False)
-            z.writestr(zipfile.ZipInfo(name+".npy", (1980,1,1,0,0,0)),data.getvalue(),
-                       compress_type=zipfile.ZIP_DEFLATED)
-    meta = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(DEST.iterdir())
+            entry = zipfile.ZipInfo(name + ".npy", (1980, 1, 1, 0, 0, 0))
+            entry.create_system = 3
+            z.writestr(entry, data.getvalue(), compress_type=zipfile.ZIP_DEFLATED)
+    meta = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(destination.iterdir())
             if p.suffix in (".hex", ".npz")}
-    (DEST/"hashes.json").write_bytes((json.dumps(meta, indent=2)+"\n").encode("ascii"))
+    (destination/"hashes.json").write_bytes((json.dumps(meta, indent=2)+"\n").encode("ascii"))
 
 
 if __name__ == "__main__":

@@ -1,4 +1,3 @@
-// Included only when a Git baseline top is compiled alongside the current RTL.
 wire baseline_tx;
 wire [3:0] baseline_led;
 wire [7:0] baseline_seg;

@@ -6,13 +6,13 @@ import hashlib
 import json
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"PC"))
-from accelerator_demo import FIXTURE, Frame, RollingOcular, collect_batch, infer_frames, read_rois, replay_batches
+from accelerator_demo import FIXTURE, Frame, ImageSource, LiveSource, RollingOcular, collect_batch, infer_frames, read_rois, replay_batches
 from accelerator_link import (CAPABILITY, EYE_RX_BYTES, EYE_TX_BYTES, FIRST, HELLO, META, MODEL_ID, REPLY, RESULT,
                               SECOND, Eye, LinkError, StreamLink, decode_eye, eye_packets)
 from accelerator_model import FixedReference, NativeCPU, state, verify_assets
@@ -210,6 +210,29 @@ class ApplicationTests(unittest.TestCase):
         self.assertEqual(report["alert"],"UNKNOWN")
         self.assertEqual(state((.02,.01),.05),"UNAVAILABLE")
         self.assertEqual(state((0,0)),"OPEN")
+
+    def test_camera_uses_qpc_when_windows_tick_clock_repeats(self):
+        camera=Mock()
+        camera.isOpened.return_value=True
+        camera.read.return_value=(True,np.zeros((32,32,3),np.uint8))
+        with patch('accelerator_demo.cv2.VideoCapture',return_value=camera), \
+             patch('capture.vision.FaceLandmarker.create_from_options') as factory, \
+             patch('accelerator_demo.time.monotonic_ns',return_value=0), \
+             patch('accelerator_demo.time.perf_counter_ns',side_effect=[100_000_000,101_000_000,102_000_000,103_000_000]):
+            factory.return_value.__enter__.return_value.detect_for_video.return_value.face_landmarks=[]
+            frames=ImageSource(camera=0).frames()
+            first,second=next(frames),next(frames)
+            frames.close()
+        self.assertEqual((first.capture_ns,second.capture_ns),(100_000_000,102_000_000))
+        camera.release.assert_called_once()
+
+    def test_live_queue_keeps_the_latest_frame(self):
+        source=Mock()
+        source.frames.return_value=iter([Frame(i,i+1,(None,None)) for i in range(3)])
+        live=LiveSource(source)
+        live.produce()
+        self.assertEqual(live.pending.get_nowait().id,2)
+        self.assertEqual(live.dropped,2)
 
 
 if __name__=="__main__":

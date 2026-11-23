@@ -1,4 +1,3 @@
-// A5 5A, version, kind, sequence LE32, length LE16, payload, CCITT CRC LE16.
 module packet_rx #(parameter integer CLOCK_HZ=50000000)(input wire clk, input wire reset,
     input wire [7:0] byte_data, input wire byte_valid, input wire framing_error,
     input wire accept, output reg valid=0, output reg [7:0] kind=0,

@@ -1,5 +1,3 @@
-// Version-2 eye stream in the existing CRC-protected UART envelope.
-// One committed RX fragment, one active CNN eye and one independent TX reply.
 module stream_controller #(parameter integer CLOCK_HZ=50000000, LANES=4)(
     input wire clk, reset,
     input wire packet_valid, byte_valid,
@@ -48,8 +46,8 @@ module stream_controller #(parameter integer CLOCK_HZ=50000000, LANES=4)(
             state<=WAIT_PACKET; fault<=0; session<=0; half_eye<=0; ready<=0;
             completed<=0; ticks<=0; running<=0; tx_pending<=0; seen_errors<=rx_errors;
         end else if(rx_errors!=seen_errors || (packet_valid && byte_valid && !accept)) begin
-            // Framing/CRC error, or bytes arrived while a committed packet was held.
-            // Reject the partial eye and require an explicit fresh HELLO.
+
+
             seen_errors<=rx_errors;
             accept<=packet_valid;
             state<=WAIT_PACKET;
@@ -89,8 +87,8 @@ module stream_controller #(parameter integer CLOCK_HZ=50000000, LANES=4)(
                     end else if(session && !fault && !running && packet_sequence==expected &&
                          ((!half_eye && packet_kind==8'h31 && packet_length==1549) ||
                           (half_eye && packet_kind==8'h32 && packet_length==1536))) begin
-                        // Release RX immediately. Next payload cannot write before its
-                        // ten header bytes cross UART; this copy takes <1553 clocks.
+
+
                         accept<=1; second<=half_eye; service_at<=ticks;
                         position<=0; read_address<=0; final_byte<=packet_length[10:0]-1'b1;
                         state<=PRIME;

@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 `include "system.vh"
-// Actual serial pins, framing, CRC, RAMs, CNN, temporal logic and board outputs.
+
 module tb_system;
     reg clk=0,rx=1;
     reg [3:0] keys=4'hf;
@@ -77,7 +77,7 @@ module tb_system;
         end
         if(seen_digits!=6'h3f)fail("not all six digits scanned");
         `ifdef CHECK_BASELINE
-            // Debounced page selection, frame clear and lamp test after packet checks.
+
             for(k=0;k<4;k=k+1)begin
                 keys=~(4'b0001<<k);repeat(20010)@(negedge clk);
                 keys=4'hf;repeat(20010)@(negedge clk);

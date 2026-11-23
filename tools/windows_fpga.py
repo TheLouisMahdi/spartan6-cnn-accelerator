@@ -72,9 +72,38 @@ def utilization(directory, top):
                 reported_fmax_mhz=1000/period if period and period>0 else None)
 
 
+def exact_widths(reference):
+    """Bound every possible uint8 input using per-channel integer intervals."""
+    import numpy as np
+    lo = np.full(3, -32639, dtype=np.int64)  # round((0-127)*65536/255)
+    hi = np.full(3, 32897, dtype=np.int64)
+    activation_peak = 32897
+    result_peak = accumulator_peak = 0
+    for layer, shift in enumerate(reference.shifts):
+        weights = reference.params[f"w{layer}"]
+        bias = reference.params[f"b{layer}"] + (1 << (shift - 1))
+        positive = weights.clip(min=0).sum((2, 3))
+        negative = weights.clip(max=0).sum((2, 3))
+        # Include every partial sum and individual product, even when terms cancel.
+        partial_bound = np.abs(bias) + (positive - negative) @ np.maximum(abs(lo), abs(hi))
+        accumulator_peak = max(accumulator_peak, int(partial_bound.max()))
+        lo, hi = ((bias + positive @ lo + negative @ hi) >> shift,
+                  (bias + positive @ hi + negative @ lo) >> shift)
+        result_peak = max(result_peak, int(np.abs(lo).max()), int(np.abs(hi).max()))
+        if layer < 2:
+            lo, hi = lo.clip(min=0), hi.clip(min=0)
+        if layer < 3:
+            activation_peak = max(activation_peak, int(np.abs(lo).max()), int(np.abs(hi).max()))
+    widths = dict(ACT_BITS=activation_peak.bit_length()+1, ACC_BITS=accumulator_peak.bit_length()+1,
+                  RESULT_BITS=result_peak.bit_length()+1)
+    if widths["ACT_BITS"] > 32 or widths["ACC_BITS"] > 48 or widths["RESULT_BITS"] > 32:
+        raise ValueError("Model exceeds the stream CNN numerical contract")
+    return widths
+
+
 def build(args):
     env = dict(os.environ, SPARTAN_ISE_SETTINGS=str(settings_path(args.ise_settings)))
-    from accelerator_model import verify_assets
+    from accelerator_model import verify_assets, GENERATED
     model = verify_assets()
     directory = args.output.resolve()
     directory.mkdir(parents=True,exist_ok=False)
@@ -93,14 +122,40 @@ def build(args):
         top_text, count = re.subn(r"\b"+param+r"=\d+",f"{param}={args.lanes}",top_text,count=1)
         if count!=1:
             raise ValueError("Selected top has no lane parameter")
+        if args.lanes == 8:
+            top_text = top_text.replace("BIAS_INCLUDES_ROUNDING=0", "BIAS_INCLUDES_ROUNDING=1")
+            from accelerator_model import FixedReference
+            record["widths"] = exact_widths(FixedReference())
+            for name, bits in record["widths"].items():
+                top_text, changed = re.subn(r"\b" + name + r"=\d+", f"{name}={bits}", top_text, count=1)
+                if changed != 1:
+                    raise ValueError(f"Missing RTL width parameter {name}")
         hardware_top.write_text(top_text,encoding="ascii")
         pinned = ["omz_config.vh"]
         if top=="eye_top":
             pinned += ["model_config.vh","model.hex","omz_biases.hex",*(f"omz_weights{i}.hex" for i in range(3))]
         else:
-            pinned += [p.name for p in sorted((FPGA/"generated").glob(f"stream_p{args.lanes}_*.hex"))]
+            pinned += [p.name for p in sorted(GENERATED.glob(f"stream_p{args.lanes}_*.hex"))]
         for name in pinned:
-            shutil.copy2(FPGA/"generated"/name,directory/"generated")
+            shutil.copy2(GENERATED/name,directory/"generated")
+        if args.lanes == 8:
+            # Addition modulo 2^48 commutes with accumulation. Fold the final
+            # rounding constant into each bias once, saving an adder per lane.
+            bias_path = directory / "generated/stream_p8_b.hex"
+            rows = [int(line, 16) for line in bias_path.read_text().split()]
+            mask = (1 << 48) - 1
+            row = 0
+            for channels, shift in zip((10, 20, 50, 2), (14, 14, 15, 15)):
+                for first in range(0, channels, 8):
+                    packed = rows[row]
+                    for lane in range(min(8, channels - first)):
+                        offset = lane * 48
+                        bias = ((packed >> offset) + (1 << (shift - 1))) & mask
+                        packed = (packed & ~(mask << offset)) | (bias << offset)
+                    rows[row] = packed
+                    row += 1
+            bias_path.write_text("".join(f"{word:096x}\n" for word in rows), encoding="ascii")
+            record["bias_includes_rounding"] = True
         for name in ("owner_build.tcl","board_pins.ucf","generate_svf.cmd","program.tcl","play_ise_svf.tcl"):
             shutil.copy2(FPGA/name,directory)
         (directory/"variant.tcl").write_text(f"set top {top}\nset sources {{{' '.join(names)}}}\n"

@@ -1,6 +1,3 @@
-// TinyEye: valid conv 1->4, pool, valid conv 4->8, pool, FC96->8, FC8->2.
-// Pooling is fused: compute four required convolutions per pooled output.
-// Activations store magnitudes q+128; arithmetic matches integer_model.py.
 module eye_cnn(input wire clk, input wire reset, input wire start,
     input wire model_we, input wire [10:0] model_address, input wire [7:0] model_data,
     input wire input_we, input wire [8:0] input_address, input wire [7:0] input_data,

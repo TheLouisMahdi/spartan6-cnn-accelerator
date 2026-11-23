@@ -1,7 +1,0 @@
-ECHO is off.
-ECHO is off.
-CONNECT: tcfchan#0
-SCAN:   1  Platform Cable USB 20250619a8d001
-     2  xc6slx9 (idcode 24001093 irlen 6 fpga)
-PROPERTIES: {target_ctx jsn-DLC9LP-20250619a8d001 level 0 node_id 1 is_open 1 is_active 1 is_current 0 name {Platform Cable USB 20250619a8d001} jtag_cable_name {Platform Cable USB 20250619a8d001} state {} jtag_cable_manufacturer Xilinx jtag_cable_product DLC9LP jtag_cable_serial 20250619a8d001} {target_ctx jsn-DLC9LP-20250619a8d001-24001093-0 level 1 node_id 2 is_open 1 is_active 1 is_current 0 name xc6slx9 jtag_cable_name {Platform Cable USB 20250619a8d001} state {} jtag_cable_manufacturer Xilinx jtag_cable_product DLC9LP jtag_cable_serial 20250619a8d001 idcode 24001093 irlen 6 is_fpga 1}
-SELECT OK

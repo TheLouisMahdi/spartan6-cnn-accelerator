@@ -1,4 +1,3 @@
-// Packet command sequencing, payload access and cycle-preserving CNN handshakes.
 module command_controller #(parameter integer PRETRAINED=1)(
     input wire clk, input wire reset,
     input wire packet_valid, input wire [7:0] packet_kind,
@@ -115,7 +114,7 @@ module command_controller #(parameter integer PRETRAINED=1)(
                     if(position==0)begin upload_offset[7:0]<=read_data;position<=1;state<=READ_REQ;end
                     else if(position==1)begin
                         upload_offset[15:8]<=read_data;
-                        // Offset zero starts a fresh eye. Other chunks must be contiguous.
+
                         if(({read_data,upload_offset[7:0]}!=0 && {read_data,upload_offset[7:0]}!=uploaded) ||
                             {read_data,upload_offset[7:0]}+length-2>3072)begin
                             uploaded<=0;reply[0]<=5;state<=SEND;

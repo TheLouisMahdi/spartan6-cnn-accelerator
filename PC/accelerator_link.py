@@ -4,12 +4,14 @@ from dataclasses import dataclass
 import secrets
 import struct
 import time
+import hashlib
 
 from fpga_host import FPGAClient, PacketReader, encode_packet
+from pretrained_eye import read_model
 
 CLOCK_HZ = 50_000_000
 BAUD = 1_000_000
-MODEL_ID = 0x4DAA1000
+MODEL_ID = int(hashlib.sha256(read_model()).hexdigest()[:8],16)
 PIXELS = 3072
 HALF = PIXELS // 2
 MASK = 0xFFFFFFFF

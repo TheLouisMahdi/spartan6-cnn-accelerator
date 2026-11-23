@@ -15,12 +15,29 @@ import numpy as np
 from accelerator_link import Eye, LinkError, StreamLink
 from accelerator_model import FixedReference, NativeCPU, state, verify_assets
 from ocular_metrics import indicator_policy, ocular_indicator, summarize, temporal_report
-from pretrained_eye import ROOT, input_pixels
+from pretrained_eye import ROOT, DIRECTORY, input_pixels
+from blink_timing import BinocularTimer
 
 SIDES = ("left", "right")
 FIXTURE = ROOT / "RESEARCH/fixtures/replay.npz"
 UNKNOWN = "UNAVAILABLE"
 MAX_BATCH = 4
+
+
+class ObservedBlinkTracker:
+    """Completed sampled CNN state cycles; missing eyes and long gaps cancel partial cycles."""
+    def __init__(self):
+        self.timer=BinocularTimer()
+        self.previous_ms=None
+        self.result=None
+
+    def update(self,capture_ns,states):
+        stamp=(capture_ns//1_000_000)&0xffffffff
+        if stamp!=self.previous_ms:
+            scores=[0. if s=='OPEN' else 1. if s=='CLOSED' else None for s in states]
+            self.result=self.timer.update(*scores,stamp)
+            self.previous_ms=stamp
+        return self.result
 
 
 @dataclass(frozen=True)
@@ -32,6 +49,8 @@ class Frame:
     preprocessing_ms: float = 0.0
     labels: tuple = (-1, -1)
     preview: object = None
+    boxes: object = None
+    adjustment: object = None
 
 
 def read_rois(path):
@@ -46,7 +65,7 @@ def read_rois(path):
             or valid.shape != (n, 2) or valid.dtype != np.bool_
             or labels.shape != (n, 2) or labels.dtype.kind not in "iu"
             or not np.isin(labels, [-1, 0, 1]).all() or np.any((labels >= 0) & ~valid)):
-        raise ValueError("Invalid ROI file. See the NPZ schema in START_HERE_WINDOWS.md.")
+        raise ValueError("Invalid ROI file: expected strictly increasing frame IDs and timestamps, two 3x32x32 uint8 crops per frame, a validity mask and optional binary labels.")
     return [Frame(int(ids[i]), int(stamps[i]), tuple(pixels[i,s] if valid[i,s] else None for s in (0,1)),
                   labels=tuple(map(int, labels[i]))) for i in range(n)]
 
@@ -54,7 +73,7 @@ def read_rois(path):
 def replay_batches(frames, limit):
     batch = []
     for frame in frames:
-        batch.append(replace(frame, ready_ns=time.monotonic_ns()))
+        batch.append(replace(frame, ready_ns=time.perf_counter_ns()))
         if len(batch) == limit:
             yield batch
             batch = []
@@ -62,7 +81,7 @@ def replay_batches(frames, limit):
         yield batch
 
 
-def collect_batch(first, get, limit, wait_s, clock=time.monotonic):
+def collect_batch(first, get, limit, wait_s, clock=time.perf_counter):
     """Return a partial batch on the deadline measured from the first ready ROI."""
     batch = [first]
     deadline = first.ready_ns / 1e9 + wait_s
@@ -82,8 +101,11 @@ def collect_batch(first, get, limit, wait_s, clock=time.monotonic):
 
 class ImageSource:
     """One reusable landmarker/capture owner for webcam and encoded video."""
-    def __init__(self, camera=None, video=None, preview=False):
+    def __init__(self, camera=None, video=None, preview=False, supervisor=None,square_roi=False,adjustment=None):
         self.camera, self.video, self.preview = camera, video, preview
+        self.supervisor=supervisor
+        self.square_roi=square_roi
+        self.adjustment=adjustment
 
     def frames(self, stop=None):
         from capture import MODEL_PATH, color_eye_rois, mp, vision
@@ -92,7 +114,8 @@ class ImageSource:
         # Collected from: Google AI Edge Face Landmarker for Python — https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker/python
         options = vision.FaceLandmarkerOptions(
             base_options=mp.tasks.BaseOptions(model_asset_path=str(MODEL_PATH)),
-            running_mode=vision.RunningMode.VIDEO, num_faces=1)
+            running_mode=vision.RunningMode.VIDEO, num_faces=1,
+            output_facial_transformation_matrixes=self.adjustment is not None)
         if self.video is None:
             import sys
             cap = cv2.VideoCapture(self.camera, cv2.CAP_DSHOW if sys.platform == "win32" else cv2.CAP_ANY)
@@ -105,7 +128,7 @@ class ImageSource:
             with vision.FaceLandmarker.create_from_options(options) as landmarker:
                 while stop is None or not stop.is_set():
                     ok, bgr = cap.read()
-                    now = time.monotonic_ns()
+                    now = time.perf_counter_ns()
                     if not ok:
                         if self.video is None:
                             raise RuntimeError("Camera read failed")
@@ -123,11 +146,18 @@ class ImageSource:
                     mp_ms = max(mp_ms+1, (stamp-first_ns)//1_000_000)
                     rgb = np.ascontiguousarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
                     result = landmarker.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), mp_ms)
-                    rois = color_eye_rois(bgr, result.face_landmarks[0]) if result.face_landmarks else {}
+                    adjustment=None
+                    if self.adjustment:
+                        rois,boxes,adjustment=self.adjustment.extract(bgr,result)
+                    else:
+                        rois, boxes = color_eye_rois(bgr, result.face_landmarks[0], return_boxes=True,square=self.square_roi) if result.face_landmarks else ({}, {})
                     pixels = tuple(input_pixels(rois[side]) if side in rois else None for side in SIDES)
-                    ready = time.monotonic_ns()
-                    yield Frame(index, stamp, pixels, ready, (ready-now)/1e6,
-                                preview=bgr if self.preview else None)
+                    ready = time.perf_counter_ns()
+                    frame=Frame(index, stamp, pixels, ready, (ready-now)/1e6,
+                                preview=bgr if self.preview else None, boxes=boxes,adjustment=adjustment)
+                    if self.supervisor:
+                        self.supervisor.observe(frame,bgr)
+                    yield frame
                     index += 1
         finally:
             cap.release()
@@ -137,7 +167,7 @@ class LiveSource:
     """Bounded latest-frame queue; skipped frame IDs carry drop evidence."""
     def __init__(self, source):
         self.source = source
-        self.pending = Queue(maxsize=4)
+        self.pending = Queue(maxsize=1)
         self.stop = Event()
         self.error = None
         self.dropped = 0
@@ -187,6 +217,32 @@ class Inference:
     cpu_normalize_ms: float | None = None
     cpu_model_ms: float | None = None
     hardware: dict | None = None
+    cpu_scores: dict | None = None
+    cpu_request_ms: float | None = None
+    fpga_request_ms: float | None = None
+
+
+def infer_split_frame(frame, cpu, link):
+    """Dispatch one eye per device and merge scores using frame and side identity."""
+    left, right = frame.eyes
+    result = Inference({}, hardware={}, cpu_scores={})
+    worker = cpu.executor.submit(cpu.infer, left[None]) if left is not None else None
+    try:
+        if right is not None:
+            eye = Eye(frame.id, frame.capture_ns, 1, right)
+            started = time.perf_counter_ns()
+            reply, = link.infer([eye])
+            result.fpga_request_ms = (time.perf_counter_ns() - started) / 1e6
+            key = (frame.id, 1)
+            result.hardware[key] = reply
+            result.scores[key] = np.asarray(reply.logits) / (1 << 14)
+    finally:
+        if worker is not None:
+            logits, result.cpu_normalize_ms, result.cpu_model_ms = worker.result()
+            result.cpu_request_ms = result.cpu_normalize_ms + result.cpu_model_ms
+            key = (frame.id, 0)
+            result.cpu_scores[key] = result.scores[key] = logits[0]
+    return result
 
 
 def infer_frames(frames, cpu, link, fixed=None):
@@ -195,9 +251,29 @@ def infer_frames(frames, cpu, link, fixed=None):
     if not eyes:
         return Inference({})
     if link is not None:
+        cpu_scores = normalize = model_ms = cpu_request = None
+        future=None
+        if cpu is not None:
+            started = time.perf_counter_ns()
+            pixels = np.stack([eye.pixels for eye in eyes])
+            if getattr(cpu,'backend',None)=='cortex-a9-neon':
+                future=cpu.executor.submit(cpu.infer,pixels)
+            else:
+                native, normalize, model_ms = cpu.infer(pixels)
+                cpu_request = (time.perf_counter_ns()-started)/1e6
+                cpu_scores = dict(zip(((eye.frame_id, eye.side) for eye in eyes), native))
+        started = time.perf_counter_ns()
         hardware = {(result.eye.frame_id, result.eye.side): result for result in link.infer(eyes)}
+        fpga_request = (time.perf_counter_ns()-started)/1e6
+        if future is not None:
+            native,normalize,model_ms=future.result()
+            cpu_request=normalize+model_ms
+            cpu_scores=dict(zip(((eye.frame_id,eye.side) for eye in eyes),native))
         scale = float(1 << 14)
-        return Inference({key: np.asarray(value.logits) / scale for key, value in hardware.items()}, hardware=hardware)
+        return Inference({key: np.asarray(value.logits) / scale for key, value in hardware.items()},
+                         cpu_normalize_ms=normalize, cpu_model_ms=model_ms, hardware=hardware,
+                         cpu_scores=cpu_scores, cpu_request_ms=cpu_request, fpga_request_ms=fpga_request)
+    started = time.perf_counter_ns()
     pixels = np.stack([eye.pixels for eye in eyes])
     if fixed is None:
         scores, normalize, model_ms = cpu.infer(pixels)
@@ -206,7 +282,9 @@ def infer_frames(frames, cpu, link, fixed=None):
         scores = fixed.logits(pixels).astype(np.float64)/fixed.scale
         model_ms = (time.perf_counter_ns()-t0)/1e6
         normalize = None
-    return Inference(dict(zip(((eye.frame_id, eye.side) for eye in eyes), scores)), normalize, model_ms)
+    mapped=dict(zip(((eye.frame_id, eye.side) for eye in eyes), scores))
+    return Inference(mapped, normalize, model_ms, cpu_scores=mapped,
+                     cpu_request_ms=(time.perf_counter_ns()-started)/1e6)
 
 
 class RollingOcular:
@@ -245,20 +323,16 @@ class RollingOcular:
                     alert=indicator if UNKNOWN not in states else "UNKNOWN")
 
 
-def show(frame, row, mode):
-    image = frame.preview.copy()
-    closed = row["closed_fraction"]
-    coverage = row["coverage"]
-    detail = f"Closed-eye fraction {closed:.0%}" if closed is not None else "Closed-eye fraction --"
-    quality = f"coverage {coverage:.0%}" if coverage is not None else "coverage --"
-    lines = [
-        f"{mode} | L {row['left_state']}  R {row['right_state']} | age {row['frame_age_ms']:.0f} ms",
-        f"{detail} | {quality} | blinks {row['window_blinks']}",
-        f"Closure {row['closure_ms']:.0f} ms | ocular indicator {row['alert']} | Q to exit"]
-    for i, line in enumerate(lines):
-        cv2.putText(image, line, (12, 24+24*i), cv2.FONT_HERSHEY_SIMPLEX, .52, (50, 245, 220), 1, cv2.LINE_AA)
-    cv2.imshow("AX309 ocular monitor", image)
-    return cv2.waitKey(1) & 255 in (27, ord("q"))
+def show(frame, row, mode, presentation):
+    if not presentation.window_initialized:
+        cv2.namedWindow('AX309 ocular monitor',cv2.WINDOW_NORMAL)
+        cv2.resizeWindow('AX309 ocular monitor',1200,690)
+        presentation.window_initialized=True
+    cv2.imshow("AX309 ocular monitor", presentation.render(frame, row, mode))
+    key=cv2.waitKey(1)&255
+    if key==ord('d') and presentation.supervisor:
+        presentation.supervisor.start()
+    return key in (27,ord('q'))
 
 
 def main():
@@ -276,11 +350,25 @@ def main():
     parser.add_argument("--policy", type=Path, help="Experimental ocular thresholds JSON")
     parser.add_argument("--threads", type=int)
     parser.add_argument("--fixed", action="store_true")
+    parser.add_argument("--compare-cpu", action="store_true", help="Run native CPU and FPGA on the same frame; requires --batch 1.")
+    parser.add_argument('--cpu-target',choices=('native','cortex-a9'),default='native')
+    parser.add_argument('--split-eyes', action='store_true', help='Run the left eye on A9 and the right eye on P8 concurrently.')
+    parser.add_argument('--arm-directory',type=Path)
+    parser.add_argument('--adjustment-profile',type=Path)
+    parser.add_argument('--camera-key',default='camera-index-0')
+    parser.add_argument('--collect-face',type=Path,help='Guided local eye-state collection; D starts the timed protocol.')
+    parser.add_argument('--square-roi',action='store_true',help='Square eye crop without aspect-ratio distortion.')
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if (args.backend == "fpga" and (not args.port or args.fixed)) or (args.backend == "cpu" and args.port):
         parser.error("FPGA mode needs --port. --fixed is the CPU reference mode.")
+    if args.compare_cpu and (args.backend != 'fpga' or args.batch != 1):
+        parser.error('--compare-cpu requires FPGA mode and --batch 1 for paired-frame timing.')
+    if args.cpu_target=='cortex-a9' and (not args.arm_directory or args.fixed or not args.compare_cpu):
+        parser.error('Cortex-A9 comparison requires --compare-cpu and --arm-directory, without --fixed.')
+    if args.split_eyes and args.cpu_target != 'cortex-a9':
+        parser.error('--split-eyes requires --cpu-target cortex-a9')
     if not 0 <= args.wait_ms <= 250 or not 0 < args.max_age_ms <= 2000 or not 0 <= args.unknown_margin < float("inf"):
         parser.error("Invalid wait, freshness or confidence threshold")
     live = args.camera is not None
@@ -290,42 +378,67 @@ def main():
     stream = None
     link = None
     batches = None
+    cpu = None
     rolling = RollingOcular(json.loads(args.policy.read_text()) if args.policy else None)
     totals = {"frames": 0, "invalid_frames": 0, "stale_frames": 0, "dropped_before_inference": 0, "failures": 0}
     writer = None
     mode = "CPU fixed reference" if args.fixed else "CPU FP32"
     observations = []
+    blink_trackers={name:ObservedBlinkTracker() for name in ('cpu','fpga','hybrid')}
+    from live_view import LivePresentation
+    supervisor=None
+    if args.collect_face:
+        if not live:
+            parser.error('--collect-face requires a live camera')
+        from face_supervision import FaceSupervision
+        supervisor=FaceSupervision(args.collect_face)
+    presentation = LivePresentation(supervisor)
     try:
         model_id = verify_assets()
+        adjustment=None
+        if args.adjustment_profile:
+            from adjustment import Adjustment
+            adjustment=Adjustment(args.adjustment_profile,args.camera_key)
         if live:
-            camera = LiveSource(ImageSource(camera=args.camera, preview=not args.headless))
+            camera = LiveSource(ImageSource(camera=args.camera, preview=not args.headless,supervisor=supervisor,square_roi=args.square_roi,adjustment=adjustment))
             batches = camera.batches(args.batch, args.wait_ms/1000)
         elif args.video:
-            batches = replay_batches(ImageSource(video=args.video).frames(), args.batch)
+            batches = replay_batches(ImageSource(video=args.video,square_roi=args.square_roi).frames(), args.batch)
         else:
             batches = replay_batches(read_rois(args.rois or FIXTURE), args.batch)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             stream = args.output.open("x", encoding="utf-8", newline="", buffering=1)
         fixed = FixedReference() if args.fixed else None
-        cpu = NativeCPU(args.threads) if args.backend == "cpu" and fixed is None else None
+        if args.cpu_target=='cortex-a9':
+            from cortex_a9 import CortexA9
+            cpu=CortexA9(args.arm_directory)
+        else:
+            cpu = NativeCPU(args.threads) if (args.backend == "cpu" and fixed is None) or args.compare_cpu else None
         if args.backend == "fpga":
             link = StreamLink(args.port)
+            if args.split_eyes and link.lanes != 8:
+                raise ValueError('Split-eye mode requires the P8 bitstream')
             mode = f"FPGA P{link.lanes} fixed"
+            if (DIRECTORY/'personal_training.json').is_file():
+                mode=f'FPGA P{link.lanes} / {model_id[:8]}'
         print(f"{mode} | model {model_id[:8]} | batch {args.batch}", flush=True)
         last_id = -1
         quit_requested = False
         for number, batch in enumerate(batches):
-            t0 = time.monotonic_ns()
+            t0 = time.perf_counter_ns()
             eligible = [f for f in batch if not live or (t0-f.capture_ns)/1e6 <= args.max_age_ms]
             error = None
             try:
-                result = infer_frames(eligible, cpu, link, fixed)
+                if args.split_eyes:
+                    result = infer_split_frame(eligible[0], cpu, link) if eligible else Inference({})
+                else:
+                    result = infer_frames(eligible, cpu, link, fixed)
             except (LinkError, OSError, ValueError, cv2.error) as exc:
                 error = str(exc)
                 result = Inference({})
                 totals["failures"] += 1
-            done = time.monotonic_ns()
+            done = time.perf_counter_ns()
             for f in batch:
                 gap = f.id-last_id-1
                 last_id = f.id
@@ -346,12 +459,37 @@ def main():
                            preprocessing_ms=f.preprocessing_ms, queue_ms=(t0-f.ready_ns)/1e6,
                            inference_envelope_ms=(done-t0)/1e6, cpu_normalize_batch_ms=result.cpu_normalize_ms,
                            cpu_model_batch_ms=result.cpu_model_ms, **summary)
+                row.update(cpu_request_batch_ms=result.cpu_request_ms, fpga_request_batch_ms=result.fpga_request_ms,
+                           compared_eyes=sum(image is not None for image in f.eyes),
+                           cpu_threads=cpu.threads if cpu else None,
+                           cpu_target=args.cpu_target,
+                           cpu_timing_kind=getattr(cpu,'timing_kind','MEASURED_HOST'),
+                           cpu_emulator_host_ms=getattr(cpu,'last_host_ms',None) if result.cpu_scores else None,
+                           cpu_frequency_hz=800000000 if args.cpu_target=='cortex-a9' else None)
+                row['adjustment']=json.dumps(f.adjustment,allow_nan=False) if f.adjustment else None
+                frame_hardware=[(result.hardware or {}).get((f.id,i)) for i in range(2)]
+                row['fpga_kernel_batch_ms']=sum(eye.compute_cycles for eye in frame_hardware if eye)/50000 if any(frame_hardware) else None
+                row['split_eyes'] = args.split_eyes
+                if args.split_eyes:
+                    paired = all(eye is not None for eye in f.eyes) and not stale and not error
+                    row['cpu_only_pair_estimate_ms'] = result.cpu_model_ms * 2 if paired else None
+                    row['hybrid_pair_estimate_ms'] = max(result.cpu_model_ms, row['fpga_kernel_batch_ms']) if paired else None
                 for i, side in enumerate(SIDES):
                     eye = (result.hardware or {}).get((f.id, i))
                     row[side+"_compute_cycles"] = eye.compute_cycles if eye else None
                     row[side+"_service_cycles"] = eye.service_cycles if eye else None
                     row[side+"_sample_id"] = eye.sequence if eye else None
                     row[side+"_logits"] = scores[i].tolist() if scores[i] is not None else None
+                    native = (result.cpu_scores or {}).get((f.id,i))
+                    row['cpu_'+side+'_state']=state(native,args.unknown_margin) if not stale else UNKNOWN
+                    row['cpu_'+side+'_logits']=native.tolist() if native is not None else None
+                sources = [('hybrid',states)] if args.split_eyes else [('fpga',states),('cpu',tuple(row['cpu_'+side+'_state'] for side in SIDES))]
+                for backend,values in sources:
+                    timing=blink_trackers[backend].update(f.capture_ns,values)
+                    row[backend+'_observed_blinks']=timing.count-timing.long_count
+                    row[backend+'_long_closures']=timing.long_count
+                    row[backend+'_last_closure_ms']=timing.last_duration_ms
+                    row[backend+'_blink_event']=timing.event and timing.last_duration_ms<600
                 if stream:
                     if writer is None:
                         writer = csv.DictWriter(stream, fieldnames=list(row))
@@ -362,7 +500,7 @@ def main():
             if error:
                 raise LinkError(f"{mode} unavailable: {error}")
             if live and batch[-1].preview is not None:
-                quit_requested = show(batch[-1], row, mode)
+                quit_requested = show(batch[-1], row, mode, presentation)
             if quit_requested:
                 break
         if args.output and not live:
@@ -379,6 +517,8 @@ def main():
             totals["dropped_before_inference"] = camera.dropped
         if link:
             link.close()
+        if cpu is not None and getattr(cpu,'backend',None)=='cortex-a9-neon':
+            cpu.close()
         if stream:
             stream.close()
         if live and not args.headless:

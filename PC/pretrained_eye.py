@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 from threading import local
@@ -15,7 +16,7 @@ import cv2
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-DIRECTORY = ROOT / "RESULTS/models/open-closed-eye-0001"
+DIRECTORY = Path(os.environ['SPARTAN_DEPLOYMENT']).expanduser().resolve() if os.getenv('SPARTAN_DEPLOYMENT') else ROOT / "RESULTS/models/open-closed-eye-0001"
 URL = "https://storage.openvinotoolkit.org/repositories/open_model_zoo/public/2022.1/open-closed-eye-0001/open_closed_eye.onnx"
 CHECKSUM = "2615bce53b55620c629db21b043057600ccc53466f053c0a8277c43577c2db21e48f330cf9b15213016d17cddb8cba27"
 LICENSE_URL = "https://raw.githubusercontent.com/opencv/openvino_training_extensions/develop/LICENSE"
@@ -40,6 +41,13 @@ def canonical_logits(native):
 
 def read_model(directory=DIRECTORY):
     raw = (Path(directory) / "model.onnx").read_bytes()
+    personal=Path(directory)/'personal_training.json'
+    if personal.is_file():
+        record=json.loads(personal.read_text())
+        if (record.get('architecture')!='open-closed-eye-0001' or record.get('parent_model_sha256')!='4daa100034482525a26c9afb9297c16580a531189e66e3d2b2ac7d32becfd593'
+                or record.get('native_classes')!=list(NATIVE_CLASSES) or record.get('onnx_sha256')!=hashlib.sha256(raw).hexdigest()):
+            raise ValueError('Personal model provenance or SHA256 mismatch')
+        return raw
     if len(raw) != 46164 or hashlib.sha384(raw).hexdigest() != CHECKSUM:
         raise ValueError("Pretrained ONNX checksum differs from the pinned official model")
     return raw
@@ -129,6 +137,10 @@ def prepare(directory=DIRECTORY):
               "shifts": shifts, "activation_fractions": fractions, "bounds": bounds,
               "training_performed": False, "calibration_performed": False,
               "accuracy_on_this_system": "not measured", "license": LICENSE_URL}
+    personal=directory/'personal_training.json'
+    if personal.is_file():
+        record.update(source='Supervised personal fine-tune of '+URL,sha384=hashlib.sha384(raw).hexdigest(),
+                      training_performed=True,personal_training=json.loads(personal.read_text()))
     record["rtl_files_sha256"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                   for p in generated.glob("omz_*")}
     (directory / "deployment.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")

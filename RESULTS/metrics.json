@@ -1,0 +1,185 @@
+{
+  "model_sha256": "f35e3f8e306525c885b0487e571f47109561859fd46b0794db2d3481cd568b2a",
+  "paired_replay_sha256": "676506ac2e73046bcff736769cebe77a91e1747764d9e28af0a97057b661a1e2",
+  "p8_rtl_sha256": "e51e9b3853a3ffe0b5e83bead7dcc89df71dbeec3bee9e20c4eadde9c1053f9b",
+  "classification": {
+    "session_count": 1,
+    "participants": 1,
+    "reviewed": 256,
+    "accepted": 254,
+    "fp32": {
+      "train": {
+        "samples": 126,
+        "correct": 126,
+        "accuracy": 1.0,
+        "confusion_matrix": [
+          [
+            62,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "class_order": [
+          "OPEN",
+          "CLOSED"
+        ]
+      },
+      "val": {
+        "samples": 64,
+        "correct": 64,
+        "accuracy": 1.0,
+        "confusion_matrix": [
+          [
+            32,
+            0
+          ],
+          [
+            0,
+            32
+          ]
+        ],
+        "class_order": [
+          "OPEN",
+          "CLOSED"
+        ]
+      },
+      "test": {
+        "samples": 64,
+        "correct": 64,
+        "accuracy": 1.0,
+        "confusion_matrix": [
+          [
+            32,
+            0
+          ],
+          [
+            0,
+            32
+          ]
+        ],
+        "class_order": [
+          "OPEN",
+          "CLOSED"
+        ]
+      }
+    },
+    "fixed_point": {
+      "train": {
+        "samples": 126,
+        "correct": 126,
+        "accuracy": 1.0,
+        "confusion_matrix": [
+          [
+            62,
+            0
+          ],
+          [
+            0,
+            64
+          ]
+        ],
+        "class_order": [
+          "OPEN",
+          "CLOSED"
+        ]
+      },
+      "val": {
+        "samples": 64,
+        "correct": 64,
+        "accuracy": 1.0,
+        "confusion_matrix": [
+          [
+            32,
+            0
+          ],
+          [
+            0,
+            32
+          ]
+        ],
+        "class_order": [
+          "OPEN",
+          "CLOSED"
+        ]
+      },
+      "test": {
+        "samples": 64,
+        "correct": 64,
+        "accuracy": 1.0,
+        "confusion_matrix": [
+          [
+            32,
+            0
+          ],
+          [
+            0,
+            32
+          ]
+        ],
+        "class_order": [
+          "OPEN",
+          "CLOSED"
+        ]
+      }
+    },
+    "frame_overlap_between_splits": false,
+    "exact_image_overlap_between_splits": false
+  },
+  "replay": {
+    "paired_frames": 127,
+    "class_agreements": 254,
+    "labeled_eyes": 254,
+    "correct": 254
+  },
+  "timing": {
+    "scope": "Kernel only, one A9 core at 800 MHz, estimated by instruction issue work. P8 cycles from RTL. No physical timing of the hybrid system.",
+    "fpga_clock_hz": 50000000,
+    "cpu_cores": 1,
+    "cpu_clock_hz": 800000000,
+    "cpu_only_estimated_ms_per_pair": 3.6565375,
+    "p4_measured_cycles_per_eye": 199041,
+    "p4_measured_ms_per_pair": 7.96164,
+    "p8_simulated_cycles_per_eye": 124728,
+    "p8_simulated_ms_per_pair": 4.98912,
+    "hybrid_ideal_overlap_estimated_ms_per_pair": 2.49456,
+    "estimated_compute_speedup": 1.4658045907895583
+  },
+  "communication": {
+    "p4_request_pairs": 124,
+    "warmup_pairs": 3,
+    "uart_baud": 1000000,
+    "p4_request_median_ms": 72.31835000000001,
+    "p4_request_p95_ms": 74.759655,
+    "uart_wire_ms": 31.68,
+    "spi_30mhz_wire_ms": 0.8448,
+    "total_overhead_break_even_ms": 1.1619775000000003,
+    "additional_budget_after_spi_wire_ms": 0.31717750000000033
+  },
+  "implementation": {
+    "p4": {
+      "lanes": 4,
+      "clock_hz": 50000000,
+      "timing_met": true,
+      "lut": 2997,
+      "ff": 1988,
+      "dsp": 8,
+      "bram18": 25,
+      "bram9": 0,
+      "reported_min_period_ns": 12.212
+    },
+    "p8": {
+      "lanes": 8,
+      "clock_hz": 50000000,
+      "timing_met": true,
+      "lut": 5223,
+      "ff": 2625,
+      "dsp": 12,
+      "bram18": 27,
+      "bram9": 2,
+      "reported_min_period_ns": 19.405
+    }
+  }
+}

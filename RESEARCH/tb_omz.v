@@ -31,7 +31,7 @@ module tb_omz;
     initial begin
         $readmemh("inputs.hex",inputs);$readmemh("expected.hex",expected);
         repeat(4)@(negedge clk);reset=0;
-        // Abort a filled pipeline, then start a complete inference from new input.
+
         start=1;@(negedge clk);start=0;
         wait(dut.product_valid);@(negedge clk);reset=1;
         repeat(2)@(negedge clk);

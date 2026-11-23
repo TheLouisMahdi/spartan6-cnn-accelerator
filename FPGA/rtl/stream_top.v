@@ -1,5 +1,5 @@
-// AX309 pin-compatible UART build. Legacy eye_top remains available separately.
-module stream_top #(parameter integer LANES=4)(
+module stream_top #(parameter integer LANES=4, parameter integer BIAS_INCLUDES_ROUNDING=0,
+    parameter integer ACT_BITS=32, ACC_BITS=48, RESULT_BITS=32)(
     input wire clk, uart_rx_pin, input wire [3:0] key,
     output wire uart_tx_pin, output wire [3:0] led,
     output wire [7:0] seg, output wire [5:0] digit);
@@ -36,7 +36,7 @@ module stream_top #(parameter integer LANES=4)(
         accept,read_address,read_data,tx_start,tx_done,reply_kind,reply_sequence,reply_length,
         reply_address,reply_data,input_we,input_address,input_data,core_start,core_done,
         native0,native1,cycles,active,fault,running,completed,result_pulse);
-    stream_cnn #(LANES) cnn(clk,reset,core_start,input_we,input_address,input_data,
+    stream_cnn #(LANES,BIAS_INCLUDES_ROUNDING,ACT_BITS,ACC_BITS,RESULT_BITS) cnn(clk,reset,core_start,input_we,input_address,input_data,
         core_busy,core_done,native0,native1,cycles,active);
     key_filter #(CLOCK_HZ) keys(clk,key,key_pressed,key_pulse);
     wire closed=native0>native1;

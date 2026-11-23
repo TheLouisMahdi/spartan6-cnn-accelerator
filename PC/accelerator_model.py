@@ -8,7 +8,7 @@ import numpy as np
 
 from pretrained_eye import DIRECTORY, ROOT, SHAPES, canonical_logits, fixed_layers, network, read_model
 
-GENERATED = ROOT / "FPGA/generated"
+GENERATED = DIRECTORY/'generated' if (DIRECTORY/'personal_training.json').is_file() else ROOT / "FPGA/generated"
 
 
 def digest(path):

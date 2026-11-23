@@ -110,15 +110,24 @@ def extract_eye_roi(frame: np.ndarray, landmarks, corners: tuple[int, int]):
     return np.ascontiguousarray(roi, dtype=np.uint8), (x0, y0, x1, y1)
 
 
-def color_eye_rois(frame, landmarks):
+def color_eye_rois(frame, landmarks, return_boxes=False, square=False):
     """Reuse canonical eye bounds, retaining original BGR pixels for the OMZ CNN."""
-    rois = {}
+    rois, boxes = {}, {}
     for side, corners in EYE_CORNERS.items():
         _, box = extract_eye_roi(frame, landmarks, corners)
         if box is not None:
             x0, y0, x1, y1 = box
+            if square:
+                width=x1-x0
+                center=(y0+y1)/2
+                y0=round(center-width/2)
+                y1=y0+width
+                if y0<0 or y1>frame.shape[0]:
+                    continue
+                box=(x0,y0,x1,y1)
             rois[side] = frame[y0:y1, x0:x1].copy()
-    return rois
+            boxes[side] = box
+    return (rois, boxes) if return_boxes else rois
 
 
 def show_preview(frame, record, boxes, status: str):

@@ -1,5 +1,3 @@
-// Pinned open-closed-eye-0001. Two output channels share each activation.
-// INT16 coefficients, INT32 activations, INT48 MAC; no retraining.
 module omz_cnn #(parameter integer PE_COUNT=2)(
     input wire clk, input wire reset, input wire start,
     input wire input_we, input wire [11:0] input_address, input wire [7:0] input_data,
@@ -23,12 +21,12 @@ module omz_cnn #(parameter integer PE_COUNT=2)(
     reg signed [47:0] accumulator[0:PE_COUNT-1],product[0:PE_COUNT-1];
     reg signed [31:0] maximum[0:PE_COUNT-1],value[0:PE_COUNT-1];
     reg signed [31:0] global_max[0:1];
-    // Explicit banks avoid wasting four BRAMs on power-of-two depth rounding.
+
     wire [13:0] weight_address[0:PE_COUNT-1];
     wire [PE_COUNT*16-1:0] rom_data[0:2];
     reg [1:0] weight_bank[0:PE_COUNT-1];
-    // XCN11014: never depend on configuration-time initialization of 9K BRAM.
-    // This small ROM uses LUTs; coefficient ROMs use full 18K blocks.
+
+
     (* rom_style="distributed" *) reg signed [47:0] biases[0:127];
     wire [8:0] dot_length=layer==0 ? 27 : layer==1 ? 90 : layer==2 ? 180 : 50;
     wire [7:0] plane=layer==0 ? 225 : layer==1 ? 36 : 16;
@@ -69,7 +67,7 @@ module omz_cnn #(parameter integer PE_COUNT=2)(
         a_data<=bank_a[read_address];
         b_data<=bank_b[read_address];
     end
-    // One synchronous read, registered multiply and accumulator update overlap.
+
     always @(posedge clk)begin
         if(reset)begin read_valid<=0;product_valid<=0;end
         else begin
@@ -144,7 +142,7 @@ module omz_cnn #(parameter integer PE_COUNT=2)(
                     end else kx<=kx+1'b1;
                 end
             end
-            // Drain the final memory read and product before requantization.
+
             DOT_WAIT:state<=DOT_MAC;
             DOT_MAC:begin
                 coefficient<=0;in_channel<=0;kx<=0;ky<=0;state<=QUANTIZE;

@@ -15,7 +15,7 @@ import numpy as np
 
 from accelerator_demo import FIXTURE, read_rois
 from accelerator_link import BAUD, CLOCK_HZ, EYE_RX_BYTES, EYE_TX_BYTES, Eye, LegacyLink, LinkError, StreamLink
-from accelerator_model import FixedReference, NativeCPU, verify_assets
+from accelerator_model import FixedReference, NativeCPU, verify_assets, GENERATED
 from ocular_metrics import percentile
 from pretrained_eye import ROOT
 
@@ -247,7 +247,7 @@ def main():
             raise ValueError("--labeled requires independently labeled inputs")
         meta["input_sha256"] = hashlib.sha256(args.rois.read_bytes()).hexdigest()
         meta["model_sha256"] = verify_assets()
-        generated = ROOT/"FPGA/generated"
+        generated = GENERATED
         meta["weights_sha256"] = json.loads((generated/"stream_assets.json").read_text())
         meta["weights_sha256"].update({name:hashlib.sha256((generated/name).read_bytes()).hexdigest()
                                       for name in ("omz_weights.hex","omz_biases.hex","omz_config.vh")})

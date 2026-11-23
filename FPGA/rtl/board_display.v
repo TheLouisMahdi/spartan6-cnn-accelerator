@@ -1,4 +1,3 @@
-// Six-digit multiplexing; KEY1/2 select pages, KEY4 holds a lamp test.
 module board_display #(parameter integer CLOCK_HZ=50000000)(input wire clk,
     input wire [1:0] page, input wire lamp_test, input wire result_valid,
     input wire [3:0] flags, input wire [23:0] frames, input wire [23:0] cycles,
@@ -21,7 +20,7 @@ module board_display #(parameter integer CLOCK_HZ=50000000)(input wire clk,
         code=16;
         if(page>=2) code={1'b0,((hex_value>>(selected*4)) & 4'hf)};
         else case(selected)
-            // digit[0] is physically rightmost on the user's board.
+
             0:code=result_valid ? {4'd0,(page==0 ? flags[3] : flags[1])} : 17;
             1:code=result_valid ? {4'd0,(page==0 ? flags[2] : flags[0])} : 17;
             2:code=17;

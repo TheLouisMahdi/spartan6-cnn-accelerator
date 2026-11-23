@@ -44,7 +44,7 @@ module tb_stream_wire;
                 force dut.reset=1; repeat(8) @(negedge clk);
                 release dut.reset; repeat(1000) @(negedge clk);
             end else if(plan[i]==32'hfffffffe) begin
-                // Inject an occupied compute slot past the normal UART service envelope.
+
                 force dut.control.running=1;
             end else if(plan[i]==32'hfffffffd) begin
                 release dut.control.running;

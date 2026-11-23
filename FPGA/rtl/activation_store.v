@@ -1,4 +1,3 @@
-// Two independent synchronous ports: host input/writeback and CNN reads.
 module activation_store(input wire clk, input wire write_enable,
     input wire [8:0] write_address, input wire [7:0] write_data,
     input wire [8:0] read_address, output reg [7:0] read_data);

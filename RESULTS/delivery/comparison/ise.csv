@@ -1,2 +1,0 @@
-path,lanes,status,timing_met,lut,ff,dsp,bram18,bram9,reported_fmax_mhz
-C:\Users\poimu\Desktop\karshenasi\SPARTAN6_CNN_ACCELERATOR_FINAL\RESULTS\build-p4\build.json,4,PASS,True,2982,1988,8,25,0,78.61017215627702

@@ -1,4 +1,3 @@
-// Measure a two-eye FPGA transaction in milliseconds, rounded and capped at 999.
 module latency_meter #(parameter integer CLOCK_HZ=50000000)(
     input wire clk, input wire reset, input wire start,
     input wire active, input wire finish, output reg [11:0] milliseconds_bcd=0);

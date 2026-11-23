@@ -1,5 +1,3 @@
-// Capture timestamps, not UART arrival times. Coefficients are unsigned Q16.
-// Counts completed overlapping closures; long closures are retained separately.
 module binocular_timer #(parameter integer MINIMUM_MS=30,LONG_MS=600,
     SYNC_MS=150,MAXIMUM_GAP_MS=250)(
     input wire clk,input wire reset,input wire invalidate,input wire update,

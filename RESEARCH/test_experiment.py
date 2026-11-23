@@ -136,7 +136,8 @@ class ExperimentTests(unittest.TestCase):
 
     def test_simulator_timeout_is_a_failure_not_a_missing_dependency(self):
         output = self.root / "simulation_timeout"
-        with patch("rtl_evidence.subprocess.run", side_effect=[SimpleNamespace(returncode=0),
+        with patch("simulator_tools.simulator_paths", return_value=("iverilog", "vvp", {})), \
+             patch("rtl_evidence.subprocess.run", side_effect=[SimpleNamespace(returncode=0),
                 subprocess.TimeoutExpired("vvp", 600)]):
             result = simulate(output)
         self.assertEqual(result["status"], "FAIL_TIMEOUT")

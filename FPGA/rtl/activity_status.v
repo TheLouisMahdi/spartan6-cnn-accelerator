@@ -1,9 +1,8 @@
-// Per-eye transition pulses and completed inference pairs per one-second window.
 module activity_status #(parameter integer CLOCK_HZ=50000000)(
     input wire clk, input wire reset, input wire update,
     input wire result_valid, input wire [1:0] closed,
     output wire [1:0] pulse, output reg [7:0] fps_bcd=0);
-    localparam integer PULSE_CYCLES=CLOCK_HZ*3/25; // 120 ms
+    localparam integer PULSE_CYCLES=CLOCK_HZ*3/25;
     reg [31:0] second_ticks=0;
     reg [31:0] left_ticks=0,right_ticks=0;
     reg [7:0] count_bcd=0;

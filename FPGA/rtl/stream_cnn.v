@@ -1,7 +1,5 @@
-// Exact OMZ arithmetic in four/eight output-channel lanes. Each cycle can
-// broadcast one activation and issue one independently addressed MAC per lane.
-// Collected from: Chen, Emer and Sze, Eyeriss (ISCA 2016), on local reuse — https://dspace.mit.edu/entities/publication/f6342515-2b7d-411c-a8ad-a9edb23dd394
-module stream_cnn #(parameter integer LANES=4)(
+module stream_cnn #(parameter integer LANES=4, parameter integer BIAS_INCLUDES_ROUNDING=0,
+    parameter integer ACT_BITS=32, ACC_BITS=48, RESULT_BITS=32)(
     input wire clk, reset, start, input_we,
     input wire [11:0] input_address, input wire [7:0] input_data,
     output reg busy=0, done=0,
@@ -44,7 +42,8 @@ module stream_cnn #(parameter integer LANES=4)(
         endcase
     end
     wire signed [31:0] a_data, b_data;
-    wire signed [31:0] activation=layer[0] ? b_data : a_data;
+    wire signed [ACT_BITS-1:0] stored_activation=layer[0] ? b_data : a_data;
+    wire signed [31:0] activation=stored_activation;
     wire signed [16:0] centered=$signed({9'd0,input_data})-17'sd127;
     wire signed [16:0] normalized=(centered<<<8)+centered+(input_data==255 ? 17'sd1 : 17'sd0);
     wire write_output=state==WRITE && layer<3 && !reset;
@@ -94,29 +93,29 @@ module stream_cnn #(parameter integer LANES=4)(
         wire signed [15:0] weight=word_data[i*16 +: 16];
         wire signed [17:0] lower=$signed({1'b0,activation[16:0]});
         wire signed [14:0] upper=activation[31:17];
-        // Collected from: AMD Spartan-6 DSP48A1 Slice User Guide UG389 — https://docs.amd.com/v/u/en-US/ug389
-        // Two signed DSP-sized products cover a 32x16 multiply without truncation.
+
+
         (* use_dsp48="yes" *) reg signed [33:0] lo;
         (* use_dsp48="yes" *) reg signed [30:0] hi;
-        (* use_dsp48="no" *) reg signed [47:0] product, accumulator;
-        reg signed [31:0] maximum, value;
+        (* use_dsp48="no" *) reg signed [ACC_BITS-1:0] product, accumulator;
+        reg signed [RESULT_BITS-1:0] maximum, value;
         wire signed [47:0] lo_ext={{14{lo[33]}},lo};
         wire signed [47:0] hi_shift={hi,17'd0};
-        wire signed [47:0] rounded=accumulator+rounding;
-        wire signed [31:0] quantized=layer<2 ? rounded[45:14] : rounded[46:15];
-        wire signed [31:0] pooled=quantized>maximum ? quantized : maximum;
+        wire signed [47:0] rounded=BIAS_INCLUDES_ROUNDING ? accumulator : accumulator+rounding;
+        wire signed [RESULT_BITS-1:0] quantized=layer<2 ? rounded[45:14] : rounded[46:15];
+        wire signed [RESULT_BITS-1:0] pooled=quantized>maximum ? quantized : maximum;
         assign values[i]=value;
         always @(posedge clk) begin
             if(read_valid && live) begin lo<=lower*weight; hi<=upper*weight; end
             if(multiply_valid && live) product<=lo_ext+hi_shift;
             if(state==BIAS && live) accumulator<=bias_word[i*48 +: 48];
             else if(product_valid && live) accumulator<=accumulator+product;
-            if(reset || (state==IDLE && start)) maximum<=32'sh80000000;
+            if(reset || (state==IDLE && start)) maximum<=0;
             else if(state==QUANT && live) begin
                 if(layer>=2) value<=quantized;
                 else if(cell_index==3) begin
-                    value<=pooled<0 ? 32'sd0 : pooled;
-                    maximum<=32'sh80000000;
+                    value<=pooled;
+                    maximum<=0;
                 end else maximum<=pooled;
             end
         end
@@ -198,8 +197,8 @@ module stream_cnn #(parameter integer LANES=4)(
     end
 endmodule
 
-// Collected from: AMD XCN11014, BRAM initialization limits — https://docs.amd.com/v/u/en-US/xcn11014
-// Coefficients target full 18Kb blocks. Biases are distributed ROM.
+
+
 module stream_weight_page #(parameter WIDTH=64, parameter FILE="")(
     input wire clk, input wire [9:0] address, output reg [WIDTH-1:0] data);
     (* rom_style="block" *) reg [WIDTH-1:0] memory[0:1023];
@@ -214,8 +213,8 @@ module stream_bias_rom #(parameter WIDTH=192, parameter FILE="")(
     assign data=memory[address];
 endmodule
 
-// Collected from: AMD Spartan-6 Block RAM User Guide UG383 — https://docs.amd.com/v/u/en-US/ug383
-// Explicit 1024x32 pages avoid rounding a 3-page activation bank to 4096 words.
+
+
 module stream_activation(input wire clk,read_enable,
     input wire [11:0] read_address, output wire signed [31:0] read_data,
     input wire write_enable, input wire [11:0] write_address, input wire signed [31:0] write_data);

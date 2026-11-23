@@ -1,5 +1,3 @@
-// Completed per-eye OPEN->CLOSED->OPEN events, using host capture milliseconds.
-// Timestamp differences are modulo 2^32; discontinuities cancel pending events.
 module blink_event #(parameter integer MINIMUM_MS=30,MAXIMUM_MS=600,MAXIMUM_GAP_MS=250)(
     input wire clk, input wire reset, input wire invalidate,
     input wire update, input wire valid, input wire closed,
